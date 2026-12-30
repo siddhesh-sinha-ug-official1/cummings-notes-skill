@@ -217,7 +217,13 @@ def _aux_has_citation(
     seen = _seen if _seen is not None else set()
     ws_res = ws.resolve()
     try:
-        rel = aux_path.relative_to(ws_res) if aux_path.is_absolute() else aux_path
+        if aux_path.is_absolute():
+            try:
+                rel = aux_path.relative_to(ws)
+            except ValueError:
+                rel = aux_path.resolve().relative_to(ws_res)
+        else:
+            rel = aux_path
         rp = io_safe.resolve_contained_path(ws_res, rel, input_root=ws_res)
     except ValueError:
         return False
