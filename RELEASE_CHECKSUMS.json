@@ -1,0 +1,18 @@
+{
+  "schema_version": "2.0",
+  "version": "2.0.0",
+  "artifacts": {
+    "cummings-notes-asynchronous-v2.0.0.zip": {
+      "sha256": "f2d08e23c0a13f3dd8bc59c05d74bb8376979756fcaeedbc4e60a2181d43c1d8",
+      "size_bytes": 218641
+    },
+    "cummings-notes-suite-cowork-v2.0.0.zip": {
+      "sha256": "22ceec4baea6830567a5c07fa9cbca5f735cdaf26679e38ed71340746a947126",
+      "size_bytes": 419598
+    },
+    "cummings-notes-synchronous-v2.0.0.zip": {
+      "sha256": "2fd4d6e05714507cea0d21aff91683e553be54f526b5b4bd423c4c24c1f3d975",
+      "size_bytes": 214685
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "cummings-notes-suite",
+  "displayName": "Cummings Notes Suite",
+  "version": "2.0.0",
+  "description": "Context-safe multi-agent and single-agent skills with pure-Python stdlib converters for transforming LaTeX, Typst, Markdown, and HTML mathematics notes into calibrated v5.2 Jay Cummings-style LaTeX and Typst textbooks.",
+  "suggestedPrompts": [
+    "Convert my LaTeX notes into a v5.2 Cummings-style textbook and verify the PDF",
+    "Convert these Markdown or HTML lecture notes to both LaTeX and Typst",
+    "Polish and audit an existing Cummings LaTeX project without changing author prose"
+  ],
+  "author": "Siddhesh Sinha (@siddhesh-sinha-ug-official1)",
+  "homepage": "https://github.com/siddhesh-sinha-ug-official1/cummings-notes-skill",
+  "repository": "https://github.com/siddhesh-sinha-ug-official1/cummings-notes-skill"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "cummings-notes-marketplace",
+  "owner": {
+    "name": "Siddhesh Sinha (@siddhesh-sinha-ug-official1)",
+    "email": "siddhesh.sinha.ug.official1@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "cummings-notes-suite",
+      "source": "./",
+      "description": "Convert LaTeX, Typst, Markdown, and HTML mathematics notes into calibrated v5.2 Jay Cummings-style LaTeX and Typst textbooks."
+    }
+  ]
+}

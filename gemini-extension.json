@@ -1,0 +1,6 @@
+{
+  "name": "cummings-notes-suite",
+  "version": "2.0.0",
+  "description": "Convert LaTeX, Typst, Markdown, and HTML mathematics notes into calibrated v5.2 Jay Cummings-style LaTeX and Typst textbooks.",
+  "contextFileName": "GEMINI.md"
+}

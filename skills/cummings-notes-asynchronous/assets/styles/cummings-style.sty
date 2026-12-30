@@ -1,0 +1,139 @@
+% cummings-style.sty
+% SPDX-License-Identifier: AGPL-3.0-only
+% Umbrella package for the Calibrated v5.2 Modular Cummings Textbook Style.
+% Options:
+%   theme=playful|grayscale|cobalt|forest|burgundy   (default: playful)
+%   margins=exact|balanced|compact                   (default: exact = 1.5in)
+%   paper=letter|a4                                  (default: letter)
+%   colorlinks=true|false                            (default: false)
+%   breakable=false|true                             (default: false)
+%   openany=false|true                               (default: false)
+%   showgrid=false|true                              (default: false)
+%   protipsintoc=false|true                          (default: false)
+%   nohyperref=false|true                            (default: false)
+%   lmodern=true|false                               (default: true)
+%   microtype=true|false                             (default: true)
+%
+% Copyright (c) 2026 Siddhesh Sinha (@siddhesh-sinha-ug-official1).
+% Licensed under GNU AGPL-3.0-only with Section 7 Compiled Document Output
+% and Unmodified Core Style-File Redistribution Exceptions (see LICENSE-EXCEPTIONS.md).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{cummings-style}[2026/12/25 v5.2 Modular Cummings-style textbook package]
+
+% Engine detection (pdfLaTeX vs XeLaTeX/LuaLaTeX)
+\newif\ifcummings@unicodeengine
+\ifdefined\luatexversion
+  \cummings@unicodeenginetrue
+\else
+  \ifdefined\XeTeXrevision
+    \cummings@unicodeenginetrue
+  \fi
+\fi
+
+\ifcummings@unicodeengine
+  % Unicode engines load fontspec/unicode-math below
+\else
+  \IfFileExists{glyphtounicode.tex}{\input{glyphtounicode}\pdfgentounicode=1}{}
+  \RequirePackage[T1]{fontenc}
+  \RequirePackage[utf8]{inputenc}
+\fi
+
+% Load theme, paper, & geometry options early so downstream packages see active tokens
+\RequirePackageWithOptions{cummings-theme-base}
+
+% Safe hyperref fallbacks when nohyperref=true is active without calling \cummingsloadhyperref
+\providecommand{\phantomsection}{}
+\providecommand{\texorpdfstring}[2]{#1}
+
+% Core math & table packages with defensive Unicode-engine awareness
+\RequirePackage{amsmath}
+\ifcummings@unicodeengine
+  \RequirePackage{mathtools}
+  \IfFileExists{fontspec.sty}{\RequirePackage{fontspec}}{}
+  \IfFileExists{unicode-math.sty}{%
+    \PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}%
+    \RequirePackage{unicode-math}%
+  }{}
+  \AtBeginDocument{\@ifundefined{square}{\@ifundefined{mdlgwhtsquare}{\providecommand{\square}{\text{\char"25A1}}}{\providecommand{\square}{\mathord{\mdlgwhtsquare}}}}{}}
+\else
+  \RequirePackage{amssymb}
+  \RequirePackage{mathtools}
+\fi
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{tabularx}
+\RequirePackage{ragged2e}
+\RequirePackage[export]{adjustbox}
+\IfFileExists{booktabs.sty}{\RequirePackage{booktabs}}{}
+\IfFileExists{marvosym.sty}{\RequirePackage{marvosym}}{}
+\ifcummings@unicodeengine\else
+  \IfFileExists{wasysym.sty}{%
+    \PassOptionsToPackage{nointegrals}{wasysym}%
+    \RequirePackage{wasysym}%
+    \AtBeginDocument{\SetSymbolFont{wasy}{bold}{U}{wasy}{m}{n}}%
+  }{}%
+\fi
+\IfFileExists{csquotes.sty}{\RequirePackage{csquotes}}{}
+
+% Scalable Type 1 / OpenType Latin Modern fonts + microtype (0 Type 3 bitmap fallback)
+\ifcummings@unicodeengine\else
+  \ifcummings@lmodern
+    \RequirePackage{lmodern}
+  \fi
+\fi
+\ifcummings@microtype
+  \RequirePackage{microtype}
+\fi
+
+% Silence bold font substitution warnings if stmaryrd is loaded in adapter/preamble
+\AtBeginDocument{%
+  \@ifpackageloaded{stmaryrd}{\SetSymbolFont{stmry}{bold}{U}{stmry}{m}{n}}{}%
+}
+
+\RequirePackage{cummings-layout}
+\RequirePackage{cummings-boxes}
+
+% Eager hyperref & bookmark loader (guarded against option clashes; opt out via nohyperref=true)
+\newcommand{\cummingsloadhyperref}{%
+  \@ifpackageloaded{hyperref}{}{%
+    \RequirePackage[unicode=true,plainpages=false,pdfpagelabels=true,hypertexnames=true]{hyperref}%
+  }%
+  \IfFileExists{hyperxmp.sty}{\RequirePackage{hyperxmp}\hypersetup{keeppdfinfo=true}}{}%
+  \IfFileExists{bookmark.sty}{\RequirePackage{bookmark}}{}%
+  \ifcummings@colorlinks
+    \hypersetup{
+      colorlinks=true,
+      linkcolor=cummingsLink,
+      citecolor=cummingsLink,
+      urlcolor=cummingsLink,
+      pdfborder={0 0 0}
+    }%
+  \else
+    \hypersetup{
+      colorlinks=true,
+      linkcolor=black,
+      citecolor=black,
+      urlcolor=black,
+      pdfborder={0 0 0}
+    }%
+  \fi
+}
+
+\ifcummings@nohyperref\else
+  \cummingsloadhyperref
+\fi
+
+% Guillemet proof-outline helper & inline compatibility symbols
+\newcommand{\cummingsguil}[1]{$\langle\!\langle$\,#1\,$\rangle\!\rangle$}
+\providecommand{\cummingscoffee}{\@ifundefined{Coffeecup}{\textnormal{[coffee]}}{\raisebox{-0.2ex}{\Coffeecup}}}
+\providecommand{\cummingssmile}{\@ifundefined{smiley}{\textnormal{:) }}{\smiley}}
+
+% Enable AMS Cyrillic wncyr10 Tate-Shafarevich \Sha on demand without ot2enc.def
+\newcommand{\cummingsenableSha}{%
+  \DeclareFontFamily{U}{wncy}{}%
+  \DeclareFontShape{U}{wncy}{m}{n}{<->wncyr10}{}%
+  \DeclareSymbolFont{mcy}{U}{wncy}{m}{n}%
+  \DeclareMathSymbol{\Sha}{\mathord}{mcy}{"58}%
+}
+
+\endinput

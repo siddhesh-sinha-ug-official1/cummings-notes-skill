@@ -1,0 +1,679 @@
+% cummings-boxes.sty
+% SPDX-License-Identifier: AGPL-3.0-only
+% Floating-tab theorem/definition boxes, proof-outline frames, unboxed proof
+% & scratchwork environments, underlined induction steps, Fake QED, and exercises.
+% Copyright (c) 2026 Siddhesh Sinha (@siddhesh-sinha-ug-official1).
+% Licensed under GNU AGPL-3.0-only with Section 7 Compiled Document Output
+% and Unmodified Core Style-File Redistribution Exceptions (see LICENSE-EXCEPTIONS.md).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{cummings-boxes}[2026/12/25 v5.2 Floating-tab boxes and environments for Cummings textbook style]
+
+\RequirePackage{amsmath}
+\@ifundefined{ifcummings@unicodeengine}{%
+  \RequirePackage{amssymb}%
+}{%
+  \ifcummings@unicodeengine\else\RequirePackage{amssymb}\fi
+}
+\RequirePackage{tikz}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{enumitem}
+\RequirePackage{pgfkeys}
+\RequirePackage{xparse}
+
+% -----------------------------------------------------------------------------
+% Shared counter (matches Cummings: 1.1 Def, 1.2 Prop, 1.3 Prop, ...)
+% plus monotonic internal anchor counter for unique custom-num destinations.
+% -----------------------------------------------------------------------------
+\@ifundefined{c@chapter}{%
+  \newcounter{cummingsresult}%
+  \renewcommand{\thecummingsresult}{\arabic{cummingsresult}}%
+}{%
+  \newcounter{cummingsresult}[chapter]%
+  \renewcommand{\thecummingsresult}{\thechapter.\arabic{cummingsresult}}%
+}
+\newcounter{cummingsanchor}
+
+% -----------------------------------------------------------------------------
+% Token-safe box option parser (expl3 top-level key= prefix scan + \pgfqkeys).
+% Supports BOTH positional names (including [breakable]) and key=value options:
+%   \begin{theorem}[Bézout's identity]
+%   \begin{theorem}[breakable]                       -> positional title "breakable"
+%   \begin{theorem}[num=3.14, name={Fermat}, label=thm:flt]
+%   \begin{theorem}[head={Theorem 2 (SL(2, Z))}, breakable=true]
+% -----------------------------------------------------------------------------
+\newcommand{\cummings@optnum}{}
+\newcommand{\cummings@optname}{}
+\newcommand{\cummings@optlabel}{}
+\newcommand{\cummings@opttab}{}
+\newcommand{\cummings@opthead}{}
+\newcommand{\cummings@optbreakable}{inherit}
+\newcommand{\cummings@curheadprefix}{}
+\newcommand{\cummings@curheadnote}{}
+\newcommand{\cummings@curlabel}{}
+\newif\ifcummings@usebreakable
+
+\pgfqkeys{/cummings/box}{
+  num/.store in=\cummings@optnum,
+  name/.store in=\cummings@optname,
+  title/.store in=\cummings@optname,
+  label/.store in=\cummings@optlabel,
+  tab/.store in=\cummings@opttab,
+  head/.store in=\cummings@opthead,
+  breakable/.store in=\cummings@optbreakable,
+  breakable/.default=true,
+  default/.style={num=, name=, label=, tab=, head=, breakable=inherit}
+}
+
+\ExplSyntaxOn
+\bool_new:N \l__cummings_is_kv_bool
+\seq_new:N \l__cummings_kv_seq
+\tl_new:N \l__cummings_key_tl
+\str_new:N \l__cummings_key_str
+
+\cs_new_protected:Npn \__cummings_check_kv_item:n #1
+  {
+    \tl_if_in:nnT {#1} { = }
+      {
+        \seq_set_split:Nnn \l__cummings_kv_seq { = } {#1}
+        \seq_get_left:NNT \l__cummings_kv_seq \l__cummings_key_tl
+          {
+            \tl_trim_spaces:N \l__cummings_key_tl
+            \str_set:NV \l__cummings_key_str \l__cummings_key_tl
+            \str_case:VnF \l__cummings_key_str
+              {
+                {num}       { \bool_set_true:N \l__cummings_is_kv_bool }
+                {name}      { \bool_set_true:N \l__cummings_is_kv_bool }
+                {title}     { \bool_set_true:N \l__cummings_is_kv_bool }
+                {label}     { \bool_set_true:N \l__cummings_is_kv_bool }
+                {tab}       { \bool_set_true:N \l__cummings_is_kv_bool }
+                {head}      { \bool_set_true:N \l__cummings_is_kv_bool }
+                {breakable} { \bool_set_true:N \l__cummings_is_kv_bool }
+              }
+              { }
+          }
+      }
+  }
+
+\clist_new:N \l__cummings_opts_clist
+\tl_new:N \l__cummings_first_opt_tl
+
+\cs_new_protected:Npn \cummings@parseboxopts #1
+  {
+    \pgfqkeys{/cummings/box}{default}
+    \tl_if_blank:nF {#1}
+      {
+        \clist_set:Nn \l__cummings_opts_clist {#1}
+        \bool_set_false:N \l__cummings_is_kv_bool
+        \clist_pop:NNT \l__cummings_opts_clist \l__cummings_first_opt_tl
+          {
+            \exp_args:NV \__cummings_check_kv_item:n \l__cummings_first_opt_tl
+          }
+        \bool_if:NTF \l__cummings_is_kv_bool
+          { \pgfqkeys{/cummings/box}{#1} }
+          {
+            \bool_set_false:N \l__cummings_is_kv_bool
+            \clist_map_inline:Nn \l__cummings_opts_clist { \__cummings_check_kv_item:n {##1} }
+            \bool_if:NTF \l__cummings_is_kv_bool
+              {
+                \tl_set_eq:NN \cummings@optname \l__cummings_first_opt_tl
+                \exp_args:NnV \pgfqkeys {/cummings/box} \l__cummings_opts_clist
+              }
+              { \renewcommand{\cummings@optname}{#1} }
+          }
+      }
+  }
+
+% Crash-proof head= splitter using l3regex: splits on trailing " (...)" ONLY when
+% balanced "(...)" closes at the end (preserves braced macros like \mathbb{Z} and leaves "Interval (0, 1]" intact).
+\tl_new:N \l__cummings_head_tl
+\seq_new:N \l__cummings_head_seq
+\regex_const:Nn \c__cummings_splithead_regex
+  { \A ( .+ ) \s \( ( (?: [^\(\)] | \( [^\(\)]* \) )* ) \) \Z }
+
+\cs_new_protected:Npn \cummings@splithead #1
+  {
+    \gdef\cummings@curheadprefix{#1}
+    \gdef\cummings@curheadnote{}
+    \tl_set:No \l__cummings_head_tl {#1}
+    \tl_if_blank:VF \l__cummings_head_tl
+      {
+        \regex_extract_once:NVNTF \c__cummings_splithead_regex \l__cummings_head_tl \l__cummings_head_seq
+          {
+            \tl_gset:Nx \cummings@curheadprefix { \seq_item:Nn \l__cummings_head_seq { 2 } }
+            \tl_gset:Nx \cummings@curheadnote { \seq_item:Nn \l__cummings_head_seq { 3 } }
+          }
+          { }
+      }
+  }
+\ExplSyntaxOff
+
+% Anchor helper: zero-indent phantom target raised cleanly above floating tab
+\newcommand{\cummings@isautonum}{0}
+\newcommand{\cummings@placeboxanchor}[2]{%
+  \noindent\leavevmode\llap{\raisebox{\dimexpr\cummingsTabRise+\cummingsBoxPadTop\relax}[0pt][0pt]{\phantomsection}}%
+  \ifdefempty{\cummings@curlabel}{}{%
+    \protected@edef\@currentlabel{\cummings@curlabel}%
+    \@ifpackageloaded{cleveref}{%
+      \@ifundefined{cref@constructprefix}{}{%
+        \cref@constructprefix{#1}{\cref@result}%
+        \ifdefstring{\cummings@isautonum}{1}{%
+          \protected@edef\cref@currentlabel{[#1][\arabic{cummingsresult}][\cref@result]\cummings@curlabel}%
+        }{%
+          \protected@edef\cref@currentlabel{[#1][2147483647][\cref@result]\cummings@curlabel}%
+        }%
+      }%
+    }{}%
+  }%
+  \ifdefempty{#2}{}{%
+    \protected@edef\cummings@tmp@lbl{\noexpand\label{#2}}%
+    \cummings@tmp@lbl
+  }%
+}
+
+% Format inline lead-in: "Proposition 1.2." or "Theorem 2.13 (Name)."
+\newcommand{\cummings@formatleadin}[3]{%
+  \ifdefempty{\cummings@opthead}{%
+    \ifdefstring{\cummings@curdisplay}{none}{%
+      {\cummingsEnvHeadFont\textcolor{#3}{#1}}%
+    }{%
+      {\cummingsEnvHeadFont\textcolor{#3}{#1\ #2}}%
+    }%
+  }{%
+    \ifdefempty{\cummings@curheadnote}{%
+      {\cummingsEnvHeadFont\textcolor{#3}{\cummings@curheadprefix}}%
+    }{%
+      {\cummingsEnvHeadFont\textcolor{#3}{\cummings@curheadprefix}}\ {\cummingsEnvNameFont(\cummings@curheadnote)}%
+    }%
+  }%
+  \ifdefempty{\cummings@optname}{}{%
+    \ {\cummingsEnvNameFont(\cummings@optname)}%
+  }%
+  {\cummingsEnvHeadFont\textcolor{#3}{.}}%
+  \ \ignorespaces
+}
+
+% Base tcolorbox style reproducing the exact Cummings floating-tab silhouette:
+%   2pt sharp frame, theme tint fill, white bold 12pt tab at xshift=13.2pt,
+%   top edge 13.2pt above frame border, upright body text.
+\tcbset{
+  cummings/floatingtab/.style n args={2}{
+    enhanced,
+    sharp corners,
+    colback=#2,
+    colframe=#1,
+    boxrule=\cummingsBoxRule,
+    boxsep=0pt,
+    left=\cummingsBoxPadX,
+    right=\cummingsBoxPadX,
+    top=\cummingsBoxPadTop,
+    bottom=\cummingsBoxPadBot,
+    before skip=\cummingsBoxSpaceAbove,
+    after skip=\cummingsBoxSpaceBelow,
+    attach boxed title to top left={
+      xshift=\cummingsTabXShift,
+      yshift=-\tcboxedtitleheight+\cummingsTabRise
+    },
+    boxed title style={
+      sharp corners,
+      boxrule=0pt,
+      frame hidden,
+      colback=#1,
+      boxsep=0pt,
+      left=\cummingsTabPadX,
+      right=\cummingsTabPadX,
+      top=\cummingsTabPadTop,
+      bottom=\cummingsTabPadBot
+    },
+    fonttitle=\cummingsTabFont,
+    coltitle=cummingsTabText,
+    before upper={\cummingsEnvBodyFont},
+    parbox=false,
+    breakable=\ifcummings@usebreakable true\else false\fi,
+    borderline north={0pt}{0pt}{#2},
+    borderline north={\cummingsBoxRule}{0pt}{#1},
+  }
+}
+
+% Factory command with per-env default breakability:
+%   \newcummingstheorem[defaultBreakable]{envname}{Display Label}{colorName}{bgColorName}
+\NewDocumentCommand{\newcummingstheorem}{O{false} m m m m}{%
+  \NewDocumentEnvironment{#2}{O{}}{%
+    \cummings@parseboxopts{##1}%
+    \ifdefstring{\cummings@optbreakable}{true}{\cummings@usebreakabletrue}{%
+    \ifdefstring{\cummings@optbreakable}{false}{\cummings@usebreakablefalse}{%
+      \ifcummings@breakable
+        \cummings@usebreakabletrue
+      \else
+        \def\cummings@defaultbrk{#1}%
+        \ifdefstring{\cummings@defaultbrk}{true}{\cummings@usebreakabletrue}{\cummings@usebreakablefalse}%
+      \fi
+    }}%
+    \gdef\cummings@curheadprefix{}%
+    \gdef\cummings@curheadnote{}%
+    \gdef\cummings@isautonum{0}%
+    \ifdefempty{\cummings@optnum}{%
+      \ifdefempty{\cummings@opthead}{%
+        \refstepcounter{cummingsresult}%
+        \gdef\cummings@isautonum{1}%
+        \protected@edef\cummings@curdisplay{\thecummingsresult}%
+        \protected@edef\cummings@curlabel{\thecummingsresult}%
+      }{%
+        \stepcounter{cummingsanchor}%
+        \def\cummings@curdisplay{none}%
+        \cummings@splithead{\cummings@opthead}%
+        \protected@edef\cummings@curlabel{\cummings@curheadprefix}%
+      }%
+    }{%
+      \stepcounter{cummingsanchor}%
+      \let\cummings@curdisplay\cummings@optnum
+      \protected@edef\cummings@curlabel{\cummings@optnum}%
+      \ifdefempty{\cummings@opthead}{}{\cummings@splithead{\cummings@opthead}}%
+    }%
+    \ifdefempty{\cummings@opttab}{%
+      \def\cummings@curtab{#3.}%
+    }{%
+      \let\cummings@curtab\cummings@opttab
+    }%
+    \begin{tcolorbox}[
+      cummings/floatingtab={#4}{#5},
+      title={\cummings@curtab}
+    ]%
+    \cummings@placeboxanchor{#2}{\cummings@optlabel}%
+    \cummings@formatleadin{#3}{\cummings@curdisplay}{#4}%
+  }{%
+    \end{tcolorbox}%
+  }%
+}
+
+% Factory for unnumbered floating-tab environments (e.g., remark, notebox)
+\NewDocumentCommand{\newcummingsunnumbox}{O{false} m m m m}{%
+  \NewDocumentEnvironment{#2}{O{}}{%
+    \cummings@parseboxopts{##1}%
+    \ifdefstring{\cummings@optbreakable}{true}{\cummings@usebreakabletrue}{%
+    \ifdefstring{\cummings@optbreakable}{false}{\cummings@usebreakablefalse}{%
+      \ifcummings@breakable
+        \cummings@usebreakabletrue
+      \else
+        \def\cummings@defaultbrk{#1}%
+        \ifdefstring{\cummings@defaultbrk}{true}{\cummings@usebreakabletrue}{\cummings@usebreakablefalse}%
+      \fi
+    }}%
+    \gdef\cummings@isautonum{0}%
+    \stepcounter{cummingsanchor}%
+    \gdef\cummings@curheadprefix{}%
+    \gdef\cummings@curheadnote{}%
+    \def\cummings@curdisplay{none}%
+    \ifdefempty{\cummings@optnum}{%
+      \ifdefempty{\cummings@opthead}{%
+        \def\cummings@curlabel{#3}%
+      }{%
+        \cummings@splithead{\cummings@opthead}%
+        \protected@edef\cummings@curlabel{\cummings@curheadprefix}%
+      }%
+    }{%
+      \protected@edef\cummings@curlabel{\cummings@optnum}%
+    }%
+    \ifdefempty{\cummings@opttab}{%
+      \def\cummings@curtab{#3.}%
+    }{%
+      \let\cummings@curtab\cummings@opttab
+    }%
+    \begin{tcolorbox}[
+      cummings/floatingtab={#4}{#5},
+      title={\cummings@curtab}
+    ]%
+    \cummings@placeboxanchor{#2}{\cummings@optlabel}%
+    \cummings@formatleadin{#3}{\cummings@curdisplay}{#4}%
+  }{%
+    \end{tcolorbox}%
+  }%
+}
+
+% Instantiate the complete v5.2 semantic box family
+\newcummingstheorem{definition}{\cummingsDefinitionName}{cummingsDefColor}{cummingsDefBg}
+\newcummingstheorem{fact}{\cummingsFactName}{cummingsFactColor}{cummingsFactBg}
+\newcummingstheorem{notation}{\cummingsNotationName}{cummingsDefColor}{cummingsDefBg}
+\newcummingstheorem{axiom}{\cummingsAxiomName}{cummingsFactColor}{cummingsFactBg}
+\newcummingstheorem{property}{\cummingsPropertyName}{cummingsFactColor}{cummingsFactBg}
+
+\newcummingstheorem{proposition}{\cummingsPropositionName}{cummingsPropColor}{cummingsPropBg}
+\newcummingstheorem{theorem}{\cummingsTheoremName}{cummingsThmColor}{cummingsThmBg}
+\newcummingstheorem{lemma}{\cummingsLemmaName}{cummingsLemColor}{cummingsLemBg}
+\newcummingstheorem{corollary}{\cummingsCorollaryName}{cummingsCorColor}{cummingsCorBg}
+\newcummingstheorem{principle}{\cummingsPrincipleName}{cummingsPrinColor}{cummingsPrinBg}
+\newcummingstheorem{conjecture}{\cummingsConjectureName}{cummingsConjColor}{cummingsConjBg}
+\newcummingstheorem{fakeproposition}{\cummingsFakePropositionName}{cummingsFakeColor}{cummingsFakeBg}
+\newcummingstheorem{example}{\cummingsExampleName}{cummingsExBoxColor}{cummingsExBoxBg}
+\newcummingstheorem[true]{examplelong}{\cummingsExampleName}{cummingsExBoxColor}{cummingsExBoxBg}
+
+\newcummingsunnumbox{remark}{\cummingsRemarkName}{cummingsRemColor}{cummingsRemBg}
+\newcummingsunnumbox{notebox}{\cummingsNoteboxName}{cummingsRemColor}{cummingsRemBg}
+
+% Default cleveref display names when cleveref is loaded
+\AtBeginDocument{%
+  \@ifpackageloaded{cleveref}{%
+    \@ifundefined{crefname}{}{%
+      \crefname{definition}{definition}{definitions}\Crefname{definition}{Definition}{Definitions}%
+      \crefname{fact}{fact}{facts}\Crefname{fact}{Fact}{Facts}%
+      \crefname{notation}{notation}{notations}\Crefname{notation}{Notation}{Notations}%
+      \crefname{axiom}{axiom}{axioms}\Crefname{axiom}{Axiom}{Axioms}%
+      \crefname{property}{property}{properties}\Crefname{property}{Property}{Properties}%
+      \crefname{proposition}{proposition}{propositions}\Crefname{proposition}{Proposition}{Propositions}%
+      \crefname{theorem}{theorem}{theorems}\Crefname{theorem}{Theorem}{Theorems}%
+      \crefname{lemma}{lemma}{lemmas}\Crefname{lemma}{Lemma}{Lemmas}%
+      \crefname{corollary}{corollary}{corollaries}\Crefname{corollary}{Corollary}{Corollaries}%
+      \crefname{principle}{principle}{principles}\Crefname{principle}{Principle}{Principles}%
+      \crefname{conjecture}{conjecture}{conjectures}\Crefname{conjecture}{Conjecture}{Conjectures}%
+      \crefname{fakeproposition}{fake proposition}{fake propositions}\Crefname{fakeproposition}{Fake Proposition}{Fake Propositions}%
+      \crefname{example}{example}{examples}\Crefname{example}{Example}{Examples}%
+      \crefname{examplelong}{example}{examples}\Crefname{examplelong}{Example}{Examples}%
+      \crefname{remark}{remark}{remarks}\Crefname{remark}{Remark}{Remarks}%
+      \crefname{notebox}{note}{notes}\Crefname{notebox}{Note}{Notes}%
+      \crefname{inlineexample}{example}{examples}\Crefname{inlineexample}{Example}{Examples}%
+    }%
+  }{}%
+}
+
+% -----------------------------------------------------------------------------
+% Thin-bordered Proof Outline box, static Index disclaimer, & Math Bridge TODOs
+% -----------------------------------------------------------------------------
+\newtcolorbox{proofoutline}[1][]{
+  enhanced,
+  sharp corners,
+  colback=cummingsOutlineBg,
+  colframe=cummingsOutline,
+  boxrule=\cummingsOutlineRule,
+  left=12pt,
+  right=12pt,
+  top=10pt,
+  bottom=10pt,
+  before skip=10pt,
+  after skip=10pt,
+  #1
+}
+
+\newcommand{\cummingsindexdisclaimer}[1]{%
+  \begin{tcolorbox}[%
+    enhanced,
+    sharp corners,
+    colback=cummingsBoxBgAlt,
+    colframe=cummingsRule,
+    boxrule=0.5pt,
+    left=10pt, right=10pt, top=6pt, bottom=6pt,
+    before skip=0pt, after skip=14pt,
+    fontupper=\small\itshape\color{cummingsText},
+  ]%
+    #1%
+  \end{tcolorbox}%
+}
+
+\newcommand{\cummingsrawmathtodo}[2]{%
+  \begin{tcolorbox}[%
+    enhanced,
+    sharp corners,
+    colback=cummingsFactBg,
+    colframe=cummingsConjColor,
+    boxrule=0.8pt,
+    left=8pt, right=8pt, top=5pt, bottom=5pt,
+    before skip=6pt, after skip=6pt,
+  ]%
+    \noindent{\bfseries\footnotesize\textcolor{cummingsConjColor}{[MATH TODO: #1]}}\ \texttt{\footnotesize #2}%
+  \end{tcolorbox}%
+}
+
+\newcommand{\cummingsrawmathinline}[2]{%
+  \tcbox[on line, sharp corners, colback=cummingsFactBg, colframe=cummingsConjColor, boxrule=0.6pt, boxsep=1pt, left=2pt, right=2pt, top=1pt, bottom=1pt]{\footnotesize\texttt{#2}}%
+}
+
+% -----------------------------------------------------------------------------
+% QED symbols: Knuth-spaced \cummingsqed (\ifhmode safe!) + Fake Proof red-X
+% -----------------------------------------------------------------------------
+\newcommand{\cummingsqed}{%
+  {\ifhmode\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil%
+   \else\nopagebreak\noindent\hfill\fi
+   \textcolor{cummingsProofColor}{$\square$}%
+   \parfillskip=0pt\finalhyphendemerits=0\endgraf}%
+  \addvspace{6pt plus 2pt minus 1pt}%
+}
+
+\newcommand{\fakeqed}{%
+  {\ifhmode\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil%
+   \else\nopagebreak\noindent\hfill\fi
+   \tikz[baseline=-0.1ex, scale=0.9]{%
+     \draw[cummingsText, line width=0.55pt] (0,0) rectangle (0.85em,0.85em);
+     \draw[cummingsFakeRed, line width=0.8pt] (-0.18em,-0.18em) -- (1.03em,1.03em);
+     \draw[cummingsFakeRed, line width=0.8pt] (-0.18em,1.03em) -- (1.03em,-0.18em);
+   }%
+   \parfillskip=0pt\finalhyphendemerits=0\endgraf}%
+  \addvspace{6pt plus 2pt minus 1pt}%
+}
+
+% -----------------------------------------------------------------------------
+% Unboxed lead-in environments (bold italic Proof. + hollow square QED)
+% -----------------------------------------------------------------------------
+\newenvironment{cummingsproof}[1][\cummingsProofName]{%
+  \par\addvspace{\cummingsProofSpaceAbove}%
+  \needspace{3\baselineskip}%
+  \noindent{\cummingsProofHeadFont\textcolor{cummingsProofColor}{#1}}\ \nopagebreak\ignorespaces
+}{%
+  \cummingsqed\par\addvspace{8pt plus 2pt minus 2pt}%
+}
+
+\newenvironment{cummingsproof*}[1][\cummingsProofName]{%
+  \par\addvspace{\cummingsProofSpaceAbove}%
+  \needspace{3\baselineskip}%
+  \noindent{\cummingsProofHeadFont\textcolor{cummingsProofColor}{#1}}\ \nopagebreak\ignorespaces
+}{%
+  \par\addvspace{6pt plus 2pt minus 1pt}%
+}
+
+\newenvironment{fakeproof}[1][\cummingsFakeProofName]{%
+  \par\addvspace{\cummingsProofSpaceAbove}%
+  \needspace{3\baselineskip}%
+  \noindent{\cummingsFakeProofHeadFont\textcolor{cummingsFakeColor}{#1}}\ \nopagebreak\ignorespaces
+}{%
+  \fakeqed\par\addvspace{8pt plus 2pt minus 2pt}%
+}
+
+% Unboxed inline Example fallback (binds num= and \label consistently!)
+\NewDocumentEnvironment{inlineexample}{O{}}{%
+  \cummings@parseboxopts{#1}%
+  \gdef\cummings@curheadprefix{}%
+  \gdef\cummings@curheadnote{}%
+  \gdef\cummings@isautonum{0}%
+  \ifdefempty{\cummings@optnum}{%
+    \refstepcounter{cummingsresult}%
+    \gdef\cummings@isautonum{1}%
+    \protected@edef\cummings@curdisplay{\thecummingsresult}%
+    \protected@edef\cummings@curlabel{\thecummingsresult}%
+  }{%
+    \stepcounter{cummingsanchor}%
+    \let\cummings@curdisplay\cummings@optnum
+    \protected@edef\cummings@curlabel{\cummings@optnum}%
+  }%
+  \par\addvspace{8pt plus 2pt minus 2pt}%
+  \cummings@placeboxanchor{inlineexample}{\cummings@optlabel}%
+  \cummings@formatleadin{\cummingsExampleName}{\cummings@curdisplay}{cummingsExColor}%
+}{%
+  \par\addvspace{6pt plus 2pt minus 1pt}%
+}
+
+\NewDocumentEnvironment{cummingsnote}{O{}}{%
+  \cummings@parseboxopts{#1}%
+  \ifdefempty{\cummings@optnum}{%
+    \def\cummings@curdisplay{}%
+  }{%
+    \def\cummings@curdisplay{\ \cummings@optnum}%
+  }%
+  \par\addvspace{6pt plus 2pt minus 1pt}%
+  \noindent{\cummingsEnvHeadFont \cummingsNoteboxName\cummings@curdisplay.}%
+  \ifdefempty{\cummings@optname}{}{\ {\cummingsEnvNameFont(\cummings@optname)}}%
+  \ \ignorespaces
+}{%
+  \par\addvspace{6pt plus 2pt minus 1pt}%
+}
+
+\newenvironment{solution}[1][\cummingsSolutionName]{%
+  \par\addvspace{6pt plus 2pt minus 1pt}%
+  \needspace{3\baselineskip}%
+  \noindent{\cummingsEnvHeadFont #1}\ \nopagebreak\ignorespaces
+}{%
+  \cummingsqed\par\addvspace{8pt plus 2pt minus 2pt}%
+}
+
+\newenvironment{proofidea}[1][\cummingsProofIdeaName]{%
+  \par\addvspace{\cummingsIdeaSpaceAbove}%
+  \needspace{3\baselineskip}%
+  \noindent{\cummingsEnvHeadFont\textcolor{cummingsIdeaColor}{#1}}\ \nopagebreak\ignorespaces
+}{%
+  \par\addvspace{4pt plus 1pt minus 1pt}%
+}
+
+\newenvironment{proofsketch}[1][\cummingsProofSketchName]{%
+  \par\addvspace{\cummingsIdeaSpaceAbove}%
+  \needspace{3\baselineskip}%
+  \noindent{\cummingsEnvHeadFont\textcolor{cummingsIdeaColor}{#1}}\ \nopagebreak\ignorespaces
+}{%
+  \par\addvspace{4pt plus 1pt minus 1pt}%
+}
+
+\newenvironment{scratchwork}[1][\cummingsScratchWorkName]{%
+  \par\addvspace{\cummingsIdeaSpaceAbove}%
+  \needspace{3\baselineskip}%
+  \noindent{\cummingsEnvHeadFont\textcolor{cummingsIdeaColor}{#1}}\ \nopagebreak\ignorespaces
+}{%
+  \par\addvspace{4pt plus 1pt minus 1pt}%
+}
+
+% Non-breaking centered logical connective helper for split definitions/theorems
+\newcommand{\cummingsconnective}[1]{%
+  \par\nopagebreak\addvspace{3pt}%
+  \noindent\makebox[\linewidth][c]{\textit{\textcolor{cummingsRule}{#1}}}%
+  \par\nopagebreak\addvspace{3pt}%
+  \noindent\ignorespaces
+}
+
+% Underlined induction / proof-part lead-ins
+\newcommand{\proofstep}[1]{\par\addvspace{4pt plus 1pt minus 1pt}\needspace{2\baselineskip}\noindent\underline{#1}\ \nopagebreak\ignorespaces}
+\newcommand{\basecase}{\proofstep{Base Case.}}
+\newcommand{\basecases}{\proofstep{Base Cases.}}
+\newcommand{\indhyp}{\proofstep{Inductive Hypothesis.}}
+\newcommand{\indstep}{\proofstep{Induction Step.}}
+\newcommand{\proofconclusion}{\proofstep{Conclusion.}}
+\newcommand{\proofcase}[1]{\proofstep{#1}}
+
+% Reusable twoside margin callout box
+\NewDocumentCommand{\cummingsmarginnote}{O{0pt} m}{%
+  \marginpar{%
+    \vspace*{#1}%
+    \raggedright\footnotesize
+    \fcolorbox{cummingsRule}{cummingsBoxBg}{%
+      \parbox{\dimexpr\marginparwidth-2\fboxsep-2\fboxrule\relax}{\raggedright #2}%
+    }%
+  }%
+}
+
+% Upside-down spoiler hint/answer helper
+\newcommand{\cummingsupsidedown}[1]{\rotatebox[origin=c]{180}{#1}}
+
+% Safe dynamic table wrapper (uses \linewidth so boxes/lists never overflow!)
+\newenvironment{cummingstable}{%
+  \par\addvspace{8pt plus 2pt minus 2pt}%
+  \begin{center}%
+  \begin{adjustbox}{max width=\linewidth}%
+}{%
+  \end{adjustbox}%
+  \end{center}%
+  \par\addvspace{8pt plus 2pt minus 2pt}%
+}
+
+% Vector TikZ \wideparen arc (avoids Type 3 yhmath bitmap font!)
+\providecommand{\wideparen}[1]{%
+  \tikz[baseline=(X.base)]{%
+    \node[inner sep=0.4pt, outer sep=0pt] (X) {$\m@th#1$};%
+    \draw[line width=0.45pt, line cap=round]
+      ([yshift=0.7pt]X.north west) to[bend left=22] ([yshift=0.7pt]X.north east);%
+  }%
+}
+
+\newcommand{\cummingslead}[1]{\noindent{\cummingsEnvHeadFont #1}\ }
+
+% Pro-Tips section (book + article safe)
+\newenvironment{protips}[1][\@ifundefined{chapter}{Pro-Tips}{Chapter \thechapter\ Pro-Tips}]{%
+  \cummingsbanner{#1}%
+  \ifcummings@protipsintoc\cummingsaddtocentry{Pro-Tips}\fi
+}{%
+  \par
+}
+
+% Interjection wrapper
+\newenvironment{interjection}{%
+  \cummingsminibanner{BEGIN INTERJECTION}%
+}{%
+  \cummingsminibanner{END INTERJECTION}%
+}
+
+% -----------------------------------------------------------------------------
+% Exercises sections & locally-scoped list formatting (zero global \setlist clobber)
+% -----------------------------------------------------------------------------
+\@ifundefined{c@chapter}{%
+  \newcounter{cummingsexercise}%
+  \renewcommand{\thecummingsexercise}{\arabic{cummingsexercise}}%
+}{%
+  \newcounter{cummingsexercise}[chapter]%
+  \renewcommand{\thecummingsexercise}{\thechapter.\arabic{cummingsexercise}}%
+}
+
+\newlength{\cummings@curlistitemsep}
+\newlength{\cummings@curlisttopsep}
+\setlength{\cummings@curlistitemsep}{\cummingsProseListItemSep}
+\setlength{\cummings@curlisttopsep}{4pt}
+
+\NewDocumentEnvironment{exercises}{s o}{%
+  \IfBooleanTF{#1}{%
+    \par\addvspace{18pt plus 4pt minus 2pt}%
+    \needspace{10\baselineskip}%
+    \begin{center}%
+      {\LARGE\normalfont\textcolor{cummingsBannerColor}{\textemdash}\ \textcolor{cummingsText}{\cummingsExercisesTitle}\IfValueT{#2}{\textsuperscript{\normalsize #2}}\ \textcolor{cummingsBannerColor}{\textemdash}}%
+    \end{center}%
+    \par\addvspace{10pt plus 2pt minus 2pt}%
+    \@afterindentfalse\@afterheading
+  }{%
+    \IfValueTF{#2}{\cummingsbanner[#2]{\cummingsExercisesTitle}}{\cummingsbanner{\cummingsExercisesTitle}}%
+    \cummingsaddtocentry{\cummingsExercisesTitle}%
+  }%
+  \setlength{\cummings@curlistitemsep}{\cummingsSubExItemSep}%
+  \setlength{\cummings@curlisttopsep}{6pt}%
+}{%
+  \par
+}
+
+% Supports starred challenging exercises: \exercise*[57] puts * in left gutter
+\NewDocumentCommand{\exercise}{s o}{%
+  \par\addvspace{\cummingsExerciseSpace}%
+  \noindent
+  \IfBooleanT{#1}{\llap{\textcolor{cummingsExColor}{$\ast$}\hspace{0.35em}}}%
+  \IfValueTF{#2}{%
+    {\cummingsExerciseHeadFont\textcolor{cummingsExColor}{\cummingsExerciseName\ #2.}}\ \ignorespaces
+  }{%
+    \refstepcounter{cummingsexercise}%
+    {\cummingsExerciseHeadFont\textcolor{cummingsExColor}{\cummingsExerciseName\ \thecummingsexercise.}}\ \ignorespaces
+  }%
+}
+
+% Dynamic group-respecting list styling
+\setlist[itemize]{leftmargin=2.2em, itemsep=\cummings@curlistitemsep, topsep=\cummings@curlisttopsep, parsep=0pt}
+\setlist[enumerate,1]{label=(\alph*), leftmargin=2.4em, itemsep=\cummings@curlistitemsep, topsep=\cummings@curlisttopsep, parsep=0pt}
+\setlist[description]{leftmargin=2.6em, labelindent=0.6em, labelsep=0.5em, itemsep=\cummingsProseListItemSep, topsep=4pt, parsep=0pt, font=\normalfont\bfseries}
+\newlist{subexlist}{itemize}{1}
+\setlist[subexlist]{leftmargin=2.4em, labelwidth=1.8em, labelsep=0.5em, itemsep=\cummingsSubExItemSep, topsep=6pt, parsep=0pt}
+\newlist{numlist}{enumerate}{1}
+\setlist[numlist]{label=\arabic*., leftmargin=2.4em, itemsep=\cummingsProseListItemSep, topsep=4pt}
+\newlist{romanlist}{enumerate}{1}
+\setlist[romanlist]{label=(\roman*), leftmargin=2.6em, itemsep=\cummingsProseListItemSep, topsep=4pt}
+
+% Tight balanced multicols defaults
+\setlength{\columnsep}{14pt}
+\setlength{\multicolsep}{5pt plus 2pt minus 1pt}
+
+\endinput

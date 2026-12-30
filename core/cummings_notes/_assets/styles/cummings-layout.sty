@@ -1,0 +1,413 @@
+% cummings-layout.sty
+% SPDX-License-Identifier: AGPL-3.0-only
+% Page geometry, calibrated running headers/footers, dual-colored headings,
+% book + article compatibility, TOC styling, footnote rule, title page, and safe figures.
+% Copyright (c) 2026 Siddhesh Sinha (@siddhesh-sinha-ug-official1).
+% Licensed under GNU AGPL-3.0-only with Section 7 Compiled Document Output
+% and Unmodified Core Style-File Redistribution Exceptions (see LICENSE-EXCEPTIONS.md).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{cummings-layout}[2026/12/25 v5.2 Page layout and headings for Cummings textbook style]
+
+% Select paper size (letter | a4) and optional grid overlay before geometry loads
+\ifdefstring{\cummings@paper}{a4}{%
+  \PassOptionsToPackage{a4paper}{geometry}%
+}{%
+  \PassOptionsToPackage{letterpaper}{geometry}%
+}
+\ifcummings@showgrid
+  \PassOptionsToPackage{showframe}{geometry}%
+\fi
+
+% Select calibrated margins: exact (1.5in), balanced (1.0in), compact (0.85in)
+\ifdefstring{\cummings@margins}{balanced}{%
+  \RequirePackage[
+    left=1.0in,
+    right=1.0in,
+    top=1.15in,
+    bottom=1.15in,
+    headheight=14pt,
+    headsep=21.6pt,
+    footskip=34pt,
+    marginparwidth=0.72in,
+    marginparsep=8pt
+  ]{geometry}%
+}{%
+\ifdefstring{\cummings@margins}{compact}{%
+  \RequirePackage[
+    left=0.85in,
+    right=0.85in,
+    top=1.05in,
+    bottom=1.05in,
+    headheight=14pt,
+    headsep=20pt,
+    footskip=30pt,
+    marginparwidth=0.6in,
+    marginparsep=6pt
+  ]{geometry}%
+}{%
+  \RequirePackage[
+    left=1.5in,
+    right=1.5in,
+    top=1.3in,
+    bottom=1.3in,
+    headheight=14pt,
+    headsep=21.6pt,
+    footskip=38pt,
+    marginparwidth=1.05in,
+    marginparsep=12pt
+  ]{geometry}%
+}}%
+
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage{tocloft}
+\RequirePackage{graphicx}
+
+% Safe front/main/backmatter fallbacks when used under article class
+\@ifundefined{frontmatter}{\newcommand{\frontmatter}{\clearpage\pagenumbering{roman}}}{}
+\@ifundefined{mainmatter}{\newcommand{\mainmatter}{\clearpage\pagenumbering{arabic}}}{}
+\@ifundefined{backmatter}{\newcommand{\backmatter}{\clearpage}}{}
+
+% Allow package-level openany override if using book class
+\ifcummings@openany
+  \@ifundefined{if@openright}{}{\@openrightfalse}
+\fi
+
+% Self-contained \needspace (avoids dependency on needspace.sty)
+\providecommand{\needspace}[1]{%
+  \begingroup
+    \setlength{\dimen@}{#1}%
+    \vskip\z@\@plus\dimen@
+    \penalty -100\vskip\z@\@plus -\dimen@
+    \vskip\dimen@\penalty 9999\vskip -\dimen@
+    \vskip\z@skip
+  \endgroup
+}
+
+% Subtle line spacing, paragraph, & line-breaking defaults matching LaTeX 11pt book
+\setlength{\parindent}{17pt}
+\setlength{\parskip}{0pt plus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\allowdisplaybreaks[2]
+
+% Clean PDF bookmark string fallbacks for math/footnotes inside headings
+\AtBeginDocument{%
+  \@ifundefined{pdfstringdefDisableCommands}{}{%
+    \pdfstringdefDisableCommands{%
+      \def\footnotemark{}%
+      \def\textsuperscript#1{}%
+      \def\dagger{}%
+      \def\protect{}%
+      \def\\{ }%
+      \def\({}%
+      \def\){}%
+      \def\mathbb#1{#1}%
+      \def\mathcal#1{#1}%
+      \def\bar#1{#1}%
+    }%
+  }%
+}
+
+% Footnote rule: exact 0.400 * \textwidth, 0.4pt thick, ~2.0pt visual gap to fn1
+\renewcommand{\footnoterule}{%
+  \kern -2.8pt
+  {\color{cummingsRule!70}\hrule width 0.4\textwidth height 0.4pt}%
+  \kern 2.4pt
+}
+\setlength{\skip\footins}{12pt plus 4pt minus 2pt}
+
+% Safe unnumbered footnote for headings/boxes (zero empty-anchor hyperref warnings)
+\newcommand{\cummingssecfootnote}[1]{%
+  \begingroup
+    \renewcommand{\thefootnote}{}%
+    \@ifundefined{NoHyper}{\footnotetext{#1}}{\begin{NoHyper}\footnotetext{#1}\end{NoHyper}}%
+  \endgroup
+}
+
+% Running headers & footers (twoside mirror layout, ~4.26pt baseline-to-rule gap)
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{\cummingsHeadRule}
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{%
+  \color{cummingsRule}\hrule width\headwidth height\headrulewidth \vskip-\headrulewidth
+}
+
+% Safe chapter vs section header marks (supports both book and article classes)
+\@ifundefined{chapter}{%
+  \renewcommand{\sectionmark}[1]{\markboth{\thesection.\ #1}{}}%
+}{%
+  \@ifundefined{if@mainmatter}{%
+    \renewcommand{\chaptermark}[1]{\markboth{\@chapapp\ \thechapter.\ #1}{}}%
+  }{%
+    \renewcommand{\chaptermark}[1]{%
+      \if@mainmatter
+        \markboth{\@chapapp\ \thechapter.\ #1}{}%
+      \else
+        \markboth{#1}{}%
+      \fi
+    }%
+  }%
+}
+
+\if@twoside
+  \fancyhead[LE]{\thepage}
+  \fancyhead[RE]{\cummingsHeaderFont\leftmark}
+  \fancyhead[LO]{\cummingsHeaderFont\ifdefempty{\cummings@headtitle}{\cummings@booktitle}{\cummings@headtitle}}
+  \fancyhead[RO]{\thepage}
+\else
+  \fancyhead[L]{\cummingsHeaderFont\ifdefempty{\cummings@headtitle}{\cummings@booktitle}{\cummings@headtitle}}
+  \fancyhead[R]{\thepage}
+\fi
+
+% Plain pages (chapter openers, TOC): no header, centered footer page number
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\thepage}%
+}
+
+% Ensure blank even pages created by openright have no headers/footers
+\renewcommand{\cleardoublepage}{%
+  \clearpage
+  \if@twoside
+    \ifodd\c@page\else
+      \hbox{}%
+      \thispagestyle{empty}%
+      \newpage
+      \if@twocolumn\hbox{}\newpage\fi
+    \fi
+  \fi
+}
+
+% Dual-colored chapter & section headings with clean \raggedright wrapping
+\@ifundefined{chapter}{}{%
+  \titleformat{\chapter}[hang]
+    {\cummingsChapterFont\color{cummingsChapColor}\raggedright}
+    {\@chapapp\ \thechapter:}
+    {0.75em}
+    {\color{cummingsText}}
+  \titlespacing*{\chapter}{0pt}{48pt}{\cummingsChapAfterSkip}
+
+  \titleformat{name=\chapter,numberless}[hang]
+    {\cummingsChapterFont\color{cummingsChapColor}\raggedright}
+    {}
+    {0pt}
+    {}
+  \titlespacing*{name=\chapter,numberless}{0pt}{48pt}{\cummingsChapAfterSkip}
+}
+
+\titleformat{\section}
+  {\cummingsSectionFont\color{cummingsSecColor}\raggedright}
+  {\thesection}
+  {0.85em}
+  {\color{cummingsText}}
+\titlespacing*{\section}{0pt}{22pt plus 4pt minus 2pt}{10pt plus 2pt minus 2pt}
+
+\titleformat{name=\section,numberless}
+  {\cummingsUnnumSubFont\color{cummingsText}\raggedright}
+  {}
+  {0pt}
+  {}
+\titlespacing*{name=\section,numberless}{0pt}{16pt plus 3pt minus 2pt}{6pt plus 2pt minus 1pt}
+
+\titleformat{\subsection}
+  {\cummingsSubsectionFont\color{cummingsText}\raggedright}
+  {\thesubsection}
+  {0.75em}
+  {}
+\titlespacing*{\subsection}{0pt}{14pt plus 3pt minus 2pt}{5pt plus 1pt}
+
+% Unnumbered frontmatter/backmatter section/chapter with PDF bookmark & TOC anchor
+\NewDocumentCommand{\cummingsunnumchap}{O{#2} m}{%
+  \@ifundefined{chapter}{%
+    \clearpage
+    \phantomsection
+    \section*{#2}%
+    \addcontentsline{toc}{section}{#1}%
+    \markboth{#1}{}%
+  }{%
+    \cleardoublepage
+    \phantomsection
+    \chapter*{#2}%
+    \addcontentsline{toc}{chapter}{#1}%
+    \markboth{#1}{}%
+  }%
+}
+
+% Chapter-end Appendix (fresh page, plain pagestyle, dual-colored opener)
+\NewDocumentCommand{\cummingsappendix}{O{#2} m}{%
+  \clearpage
+  \thispagestyle{plain}%
+  \phantomsection
+  \par\vspace*{36pt}%
+  \noindent{\cummingsChapterFont\raggedright
+    \textcolor{cummingsChapColor}{\cummingsAppendixLabel}\hspace{0.45em}%
+    \textcolor{cummingsText}{#2}\par}%
+  \vspace{\cummingsChapAfterSkip}%
+  \markboth{Appendix.\ #1}{}%
+  \addcontentsline{toc}{section}{\texorpdfstring{\hspace*{2.25em}Appendix: #1}{Appendix: #1}}%
+  \@afterindentfalse\@afterheading
+}
+
+% Unnumbered subtopic heading
+\newcommand{\cummingssubtopic}[1]{%
+  \par\addvspace{16pt plus 3pt minus 2pt}%
+  \noindent{\cummingsSubsectionFont\raggedright\textcolor{cummingsSecColor}{#1}\par}%
+  \nobreak\vspace{6pt plus 2pt minus 1pt}%
+  \@afterindentfalse\@afterheading
+}
+
+% Centered mini-banner: "-- Asking Questions --", "-- BEGIN INTERJECTION --"
+\newcommand{\cummingsminibanner}[1]{%
+  \par\addvspace{12pt plus 2pt minus 2pt}%
+  \begin{center}%
+    {\cummingsMiniBannerFont\textcolor{cummingsBannerColor}{\textendash}\ #1\ \textcolor{cummingsBannerColor}{\textendash}}%
+  \end{center}%
+  \par\addvspace{6pt plus 2pt minus 1pt}%
+  \@afterindentfalse\@afterheading
+}
+
+% Centered large banner: "--- Chapter 1 Pro-Tips ---", "--- Exercises ---"
+\NewDocumentCommand{\cummingsbanner}{s o m}{%
+  \IfBooleanF{#1}{\clearpage}%
+  \par\addvspace{4pt}%
+  \begin{center}%
+    {\cummingsBannerFont\textcolor{cummingsBannerColor}{\textemdash}\ \textcolor{cummingsText}{#3}%
+     \IfValueT{#2}{\textsuperscript{\normalsize #2}}%
+     \ \textcolor{cummingsBannerColor}{\textemdash}}%
+  \end{center}%
+  \par\addvspace{18pt plus 2pt minus 2pt}%
+  \@afterindentfalse\@afterheading
+}
+
+% Unnumbered subheading shortcut (adds no TOC entry)
+\newcommand{\cummingssubhead}[1]{%
+  \par\addvspace{16pt plus 3pt minus 2pt}%
+  \noindent{\cummingsUnnumSubFont\raggedright\color{cummingsText}#1}\par
+  \addvspace{6pt plus 2pt minus 1pt}%
+  \@afterindentfalse\@afterheading
+}
+
+% -----------------------------------------------------------------------------
+% Table of Contents styling
+% -----------------------------------------------------------------------------
+\renewcommand{\contentsname}{Contents}
+\setcounter{tocdepth}{1}
+\renewcommand{\cfttoctitlefont}{\cummingsChapterFont\raggedright\color{cummingsChapColor}}
+\setlength{\cftbeforetoctitleskip}{48pt}
+\setlength{\cftaftertoctitleskip}{38pt}
+
+\@ifundefined{chapter}{%
+  \setlength{\cftsecindent}{0em}%
+}{%
+  \renewcommand{\cftchapfont}{\bfseries}%
+  \renewcommand{\cftchappagefont}{\bfseries}%
+  \renewcommand{\cftchapleader}{\hfill}%
+  \setlength{\cftbeforechapskip}{11pt}%
+  \setlength{\cftchapnumwidth}{1.5em}%
+  \setlength{\cftsecindent}{1.5em}%
+}
+
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsecpagefont}{\normalfont}
+\renewcommand{\cftsecleader}{\cftdotfill{3.5}}
+\setlength{\cftbeforesecskip}{1.5pt}
+\setlength{\cftsecnumwidth}{2.25em}
+
+% Helper to add an unnumbered entry aligned with section titles (clean PDF bookmark)
+\newcommand{\cummingsaddtocentry}[1]{%
+  \phantomsection
+  \addcontentsline{toc}{section}{\texorpdfstring{\hspace*{2.25em}#1}{#1}}%
+}
+
+% -----------------------------------------------------------------------------
+% Classic double-ruled title page (calibrated for multi-word textbook titles)
+% -----------------------------------------------------------------------------
+\newcommand{\cummingsHRuleTop}{%
+  \noindent{\color{cummingsRule}\rule{\linewidth}{1.0pt}}\par
+  \nointerlineskip\vspace{1.9pt}%
+  \noindent{\color{cummingsRule}\rule{\linewidth}{0.4pt}}\par
+}
+\newcommand{\cummingsHRuleBottom}{%
+  \noindent{\color{cummingsRule}\rule{\linewidth}{0.4pt}}\par
+  \nointerlineskip\vspace{1.9pt}%
+  \noindent{\color{cummingsRule}\rule{\linewidth}{1.0pt}}\par
+}
+
+% Override \cummingscovermotif in adapter for a custom theme-aware TikZ cover motif
+\newcommand{\cummingscovermotif}{}
+
+\newcommand{\cummingsmaketitlepage}[1][]{%
+  \begin{titlepage}%
+    \thispagestyle{empty}%
+    \centering
+    \vspace*{0.1in}%
+    \cummingsHRuleTop
+    \vspace{40pt}%
+    {\fontsize{34}{40}\selectfont\bfseries\color{cummingsChapColor}\cummings@booktitle\par}%
+    \vspace{18pt}%
+    {\Large\normalfont\color{cummingsText}\cummings@subtitle\par}%
+    \vspace{24pt}%
+    {\color{cummingsRule}\rule{0.3\linewidth}{0.4pt}}\par
+    \vspace{24pt}%
+    {\Huge\scshape\color{cummingsText}\cummings@author\par}%
+    \ifdefempty{\cummings@affiliation}{}{%
+      \vspace{14pt}%
+      {\large\itshape\color{cummingsText}\cummings@affiliation\par}%
+    }%
+    \vfill
+    \if\relax\detokenize{#1}\relax
+      \ifdefempty{\cummings@coverart}{%
+        \cummingscovermotif
+      }{%
+        \includegraphics[width=0.62\textwidth,keepaspectratio]{\cummings@coverart}\par
+      }%
+    \else
+      \includegraphics[width=0.62\textwidth,keepaspectratio]{#1}\par
+    \fi
+    \vfill
+    \cummingsHRuleBottom
+    \vspace*{0.1in}%
+  \end{titlepage}%
+  \@ifundefined{chapter}{\clearpage}{\cleardoublepage}%
+}
+
+% -----------------------------------------------------------------------------
+% Atomic non-floating figure helper (supports native \caption[short]{long}, \label,
+% \listoffigures, plus backward-compatible \cummingsfigcaption prefix stripping)
+% -----------------------------------------------------------------------------
+\newenvironment{cummingsfig}{%
+  \par\addvspace{8pt plus 2pt minus 2pt}%
+  \noindent\begin{minipage}{\linewidth}\centering
+  \@ifpackageloaded{caption}{\captionsetup{type=figure}}{\def\@captype{figure}}%
+}{%
+  \end{minipage}\par
+  \addvspace{8pt plus 2pt minus 2pt}%
+}
+
+\ExplSyntaxOn
+\cs_new_protected:Npn \__cummings_caption_opt:nn #1#2 { \caption[{#1}]{#2} }
+\cs_generate_variant:Nn \__cummings_caption_opt:nn { VV }
+\cs_new_protected:Npn \__cummings_caption_plain:n #1 { \caption{#1} }
+\cs_generate_variant:Nn \__cummings_caption_plain:n { V }
+\cs_new_protected:Npn \__cummings_strip_figprefix:Nn #1#2
+  {
+    \tl_set:Nn #1 {#2}
+    \regex_replace_once:nnN { \A (?:Figure|Fig\.?) \s+ [0-9A-Za-z.\-]+ : \s* } { } #1
+  }
+\NewDocumentCommand{\cummingsfigcaption}{o m}{%
+  \__cummings_strip_figprefix:Nn \l_tmpa_tl {#2}%
+  \IfValueTF{#1}{%
+    \__cummings_strip_figprefix:Nn \l_tmpb_tl {#1}%
+    \__cummings_caption_opt:VV \l_tmpb_tl \l_tmpa_tl
+  }{%
+    \__cummings_caption_plain:V \l_tmpa_tl
+  }%
+}
+\ExplSyntaxOff
+
+\endinput

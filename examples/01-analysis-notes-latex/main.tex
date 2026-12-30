@@ -1,0 +1,42 @@
+\documentclass[11pt,letterpaper,twoside,openright]{book}
+
+% Phase 1: Packages required BEFORE cummings-style
+\usepackage{makeidx}
+\makeindex
+
+% Phase 2: Modular v5.2 Cummings style suite
+\usepackage[theme=playful,colorlinks=true]{cummings-style}
+
+% Phase 3: Metadata & 0BSD project adapter
+\usepackage{cummings-adapter}
+
+\cummingsbooktitle{Foundations of Metric Analysis}
+\cummingsheadtitle{Foundations of Metric Analysis}
+\cummingssubtitle{Original Lecture Notes Showcase}
+\cummingsauthor{Cummings Notes Suite Contributors}
+\cummingsaffiliation{Synthetic Open-Source Example}
+
+\hypersetup{
+  pdftitle={Foundations of Metric Analysis -- Cummings Playful v5.2 Showcase},
+  pdfauthor={Cummings Notes Suite Contributors},
+  pdfsubject={Metric Spaces, Contractions, and Multivariable Integrals},
+  pdfcreator={LaTeX with Cummings Notes Suite v5.2}
+}
+
+\begin{document}
+
+\frontmatter
+\cummingsmaketitlepage
+\tableofcontents
+\cleardoublepage
+\input{frontmatter/front.tex}
+
+\mainmatter
+\input{chapters/ch01.tex}
+\input{chapters/ch02.tex}
+
+\backmatter
+\input{backmatter/bibliography.tex}
+\printindex
+
+\end{document}

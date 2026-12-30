@@ -1,0 +1,37 @@
+Cummings Notes Suite (v2.0.0)
+Copyright (c) 2026 Siddhesh Sinha (@siddhesh-sinha-ug-official1)
+
+License:
+  This project is licensed under GNU AGPL-3.0-only (LICENSE) with Section 7
+  Additional Permissions (Compiled Document Output Exception and Unmodified Core
+  Style-File Source Redistribution Exception) and 0BSD starter templates — see
+  LICENSE-EXCEPTIONS.md — or under a separate Commercial License available from
+  the copyright holder (siddhesh.sinha.ug.official1@gmail.com).
+
+Typographic Inspiration, Attribution & Non-Endorsement Disclaimer:
+  The color-coded floating-tab theorem/definition design, unboxed proof layout,
+  and textbook structure implemented by Cummings Notes Suite are visually
+  inspired by the mathematics textbooks of Dr. Jay Cummings (including
+  "Proofs: A Long-Form Mathematics Textbook", Independently Published, 2021, and
+  "Real Analysis: A Long-Form Mathematics Textbook", Independently Published,
+  2018).
+
+  Cummings Notes Suite is an independent, community open-source project. It is
+  NOT authored by, affiliated with, sponsored by, or endorsed by Jay Cummings.
+  This repository contains zero copyrighted textbook prose, exercises, images,
+  or source files from Jay Cummings's works; all examples and test fixtures are
+  100% original synthetic mathematics notes.
+
+Third-Party Font & Optional Tool Notices:
+  - Optional PDF auditing and raster rendering use PyMuPDF (`pymupdf`) only when
+    explicitly installed by the user (upstream AGPL-3.0 / commercial license).
+  - LaTeX and Typst document output targets standard open-source TeX/Typst
+    toolchains and bundled fonts (Latin Modern / New Computer Modern under GUST
+    Font License; Libertinus Serif under SIL Open Font License 1.1).
+
+Forks & Derivative Works:
+  Any copy, fork, hosted deployment, or adaptation of Cummings Notes Suite
+  distributed under AGPL-3.0-only must preserve this NOTICE, retain clear
+  attribution to Siddhesh Sinha (@siddhesh-sinha-ug-official1), credit Jay
+  Cummings strictly as typographic inspiration without implying endorsement,
+  and prominently mark any modifications made.

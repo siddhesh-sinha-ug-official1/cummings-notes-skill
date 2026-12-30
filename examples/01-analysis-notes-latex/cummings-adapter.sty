@@ -1,0 +1,54 @@
+% Project adapter for synthetic Analysis Notes showcase
+% SPDX-License-Identifier: 0BSD
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{cummings-adapter}[2026/12/25 v5.2 Analysis Notes Adapter]
+
+\IfFileExists{tikz-cd.sty}{\RequirePackage{tikz-cd}}{}
+
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\cl}{cl}
+
+% Macro-wrapped tikzcd verifying [ampersand replacement=\&]
+\newcommand{\commutantsquare}[4]{%
+  \begin{tikzcd}[ampersand replacement=\&, column sep=large, row sep=large]
+    #1 \arrow[r, "\varphi"] \arrow[d, "f"'] \& #2 \arrow[d, "g"] \\
+    #3 \arrow[r, "\psi"'] \& #4
+  \end{tikzcd}%
+}
+
+\renewcommand{\cummingscovermotif}{%
+  \begin{tikzpicture}[scale=0.95, line cap=round, line join=round]
+    \draw[cummingsDiagSecondary!55, line width=0.6pt, -stealth] (-2.7,0) -- (2.7,0);
+    \draw[cummingsDiagSecondary!55, line width=0.6pt, -stealth] (0,-1.5) -- (0,1.6);
+    \fill[cummingsDiagSoftA, opacity=0.72] (0,0) ellipse (1.85 and 1.15);
+    \draw[cummingsDiagPrimary, line width=1.1pt] (0,0) ellipse (1.85 and 1.15);
+    \fill[cummingsDiagSoftB, opacity=0.75] (0.55,0.15) circle (0.62);
+    \draw[cummingsDiagSecondary, line width=0.9pt, dashed] (0.55,0.15) circle (0.62);
+    \fill[cummingsDiagHighlight] (0.55,0.15) circle (2pt) node[above right, font=\small\itshape, text=cummingsText] {$x_0$};
+  \end{tikzpicture}\par
+}
+
+\@ifpackageloaded{makeidx}{%
+  \renewenvironment{theindex}{%
+    \cleardoublepage
+    \phantomsection
+    \chapter*{Index}%
+    \markboth{Index}{}%
+    \addcontentsline{toc}{chapter}{Index}%
+    \begin{small}
+    \raggedright
+    \begin{multicols}{2}
+    \setlength{\parindent}{0pt}%
+    \setlength{\parskip}{1.2pt}%
+    \let\item\@idxitem
+  }{%
+    \end{multicols}
+    \end{small}
+  }%
+  \renewcommand{\@idxitem}{\par\hangindent 1.2em\hangafter 1 }%
+  \renewcommand{\subitem}{\par\hangindent 2.2em\hangafter 1 \hspace*{1.2em}}%
+  \renewcommand{\indexspace}{\par\medskip}%
+}{}
+
+\endinput

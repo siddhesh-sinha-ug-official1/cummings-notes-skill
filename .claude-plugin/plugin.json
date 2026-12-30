@@ -1,0 +1,21 @@
+{
+  "name": "cummings-notes-suite",
+  "version": "2.0.0",
+  "description": "Convert LaTeX, Typst, Markdown, and HTML mathematics notes into calibrated v5.2 Jay Cummings-style LaTeX and Typst textbooks with deterministic linting, audit verification, and optional visual review.",
+  "author": {
+    "name": "Siddhesh Sinha (@siddhesh-sinha-ug-official1)",
+    "email": "siddhesh.sinha.ug.official1@gmail.com"
+  },
+  "license": "AGPL-3.0-only",
+  "homepage": "https://github.com/siddhesh-sinha-ug-official1/cummings-notes-skill",
+  "repository": "https://github.com/siddhesh-sinha-ug-official1/cummings-notes-skill",
+  "keywords": [
+    "latex",
+    "typst",
+    "markdown",
+    "html",
+    "math-notes",
+    "cummings-style"
+  ],
+  "skills": "./skills/"
+}

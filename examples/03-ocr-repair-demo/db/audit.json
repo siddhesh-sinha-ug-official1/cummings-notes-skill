@@ -1,0 +1,44 @@
+{
+  "schema_version": "2.0",
+  "target": "tex",
+  "engine": "pdflatex",
+  "status": "OK",
+  "pdf": "main.pdf",
+  "pdf_sha256": "ef358d632f1447e1637542025e19bf47a09a1e846246ed9e4a4cdf765fc3a583",
+  "lint": {
+    "status": "OK",
+    "error_count": 0,
+    "warning_count": 0,
+    "errors": [],
+    "warnings": []
+  },
+  "tex_log": {
+    "status": "OK",
+    "fatal_utf16le_log": false,
+    "errors": [],
+    "warnings": [],
+    "missing_characters": [],
+    "overfull_vbox": [],
+    "overfull_hbox": []
+  },
+  "pdf_audit": {
+    "status": "OK",
+    "page_count": 5,
+    "type3_fonts": [],
+    "broken_links": [],
+    "bookmark_mismatches": [],
+    "odd_blank_pages": [],
+    "header_rule_gap_pt": null
+  },
+  "input_hashes": {
+    "chapters/ch01.tex": "f00199d65cd9786c9f8175bb38784b5d5a3e0b7ecc6a5020056b66e891cc5f98",
+    "cummings-adapter.sty": "20523a7839e2025d39706c6f39de15d1334cbff21732409451defc0a37fc980f",
+    "cummings-boxes.sty": "6e37db5ec317bfe616e69b1c563052f18f70425461d5dab84aded9195a216558",
+    "cummings-layout.sty": "76bf6cdf87a08cad5e85fa7e7c46a83b8aad58e80a82091e1a8f20e92ec4a191",
+    "cummings-style.sty": "3846a9d440a5c2408e29c230a33817e2e727d266637ea52ec979755e8ae6c47c",
+    "cummings-theme-base.sty": "0064d8b84e6ebaa02db7796f9dd1af46274fa4c980c92db09d596e21c3427005",
+    "cummings.ist": "c3c5e341300c942fefdce72d53ccf7c2dc8bfd9910d7a3fc8b5e2eefed45343a",
+    "main.tex": "fa884a1dc8e3f250bccbac5af50fcf90aad47cd31ca2d17feeab63ce72cf6b0f",
+    "raw_ocr_input.tex": "5dfe33e6c27c1a91bb89863e689fcd30871a778ff4f9f59a79169550e2b7de3d"
+  }
+}

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cummings-notes"
+version = "2.0.0"
+description = "Deterministic multi-format (LaTeX/Typst/Markdown/HTML) converter and compiler into Jay Cummings mathematics textbook style."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "AGPL-3.0-only"}
+authors = [
+  {name = "Siddhesh Sinha (@siddhesh-sinha-ug-official1)"}
+]
+dependencies = []
+
+[project.optional-dependencies]
+visual = ["pymupdf>=1.23"]
+
+[project.scripts]
+cummings-notes = "cummings_notes.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["core"]
+
+[tool.setuptools.package-data]
+cummings_notes = ["_assets/**/*"]

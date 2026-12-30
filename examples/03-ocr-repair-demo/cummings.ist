@@ -1,0 +1,15 @@
+% cummings.ist
+% SPDX-License-Identifier: AGPL-3.0-only
+% MakeIndex style file for the Calibrated v5.2 Modular Cummings Textbook Style.
+%
+% Copyright (c) 2026 Siddhesh Sinha (@siddhesh-sinha-ug-official1).
+% Licensed under GNU AGPL-3.0-only with Section 7 Compiled Document Output
+% and Unmodified Core Style-File Redistribution Exceptions (see LICENSE-EXCEPTIONS.md).
+headings_flag 0
+delim_0 ", "
+delim_1 ", "
+delim_2 ", "
+delim_r "--"
+encap_prefix "\\"
+encap_infix "{"
+encap_suffix "}"

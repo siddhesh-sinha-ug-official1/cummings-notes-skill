@@ -1,0 +1,44 @@
+\chapter{Contractions and Double Integrals}
+
+\section{Fixed Points and Area Averages}
+
+\begin{theorem}[num=2.1, name={Banach Contraction Principle}, label=thm:banach]
+Let $(X, d)$ be a nonempty complete metric space and let $T \colon X \to X$ satisfy $d(T(x), T(y)) \le q\, d(x, y)$ for some $q \in [0, 1)$.\index{contraction mapping} Then $T$ has a unique fixed point $x^\ast \in X$.
+\end{theorem}
+
+\begin{cummingsproof}[Proof of Theorem 2.1]
+Pick $x_0 \in X$ and define $x_{n+1} = T(x_n)$. For $m > n$, repeated triangle inequalities yield
+\[
+  d(x_n, x_m) \le \frac{q^n}{1 - q}\, d(x_0, x_1) \to 0 \quad \text{as } n \to \infty.
+\]
+Since $X$ is complete, $x_n \to x^\ast$. Continuity gives $T(x^\ast) = x^\ast$, and uniqueness follows since $d(x^\ast, y^\ast) \le q\, d(x^\ast, y^\ast)$ implies $d(x^\ast, y^\ast) = 0$:
+\[
+  (1 - q)\, d(x^\ast, y^\ast) = 0.
+\]
+\end{cummingsproof}
+
+\begin{fact}[num=2.2, name={Mean Value on Planar Rectangles}]
+For any continuous $f \colon R \to \mathbb{R}$ on a closed rectangle $R \subset \mathbb{R}^2$, the double integral $\iint_{R} f(u, v)\,du\,dv$ exists cleanly using scalable Type~1 vector symbols.\index{double integral}
+\end{fact}
+
+\begin{cummingsfig}
+\begin{tikzpicture}[scale=1.0, >=stealth]
+  \draw[cummingsDiagSecondary!70, line width=0.6pt, ->] (-0.3,0) -- (5.2,0) node[right, font=\small] {$x$};
+  \draw[cummingsDiagSecondary!70, line width=0.6pt, ->] (0,-0.2) -- (0,2.2) node[above, font=\small] {$d(x_n, x^\ast)$};
+  \draw[cummingsDiagPrimary, line width=1.1pt] (0.5,1.8) -- (1.6,1.1) -- (2.7,0.65) -- (3.8,0.35) -- (4.6,0.18);
+  \foreach \px/\py/\lbl in {0.5/1.8/x_0, 1.6/1.1/x_1, 2.7/0.65/x_2, 3.8/0.35/x_3} {
+    \fill[cummingsDiagHighlight] (\px,\py) circle (2pt);
+    \node[above right, font=\small, text=cummingsText] at (\px,\py) {$\lbl$};
+  }
+\end{tikzpicture}
+\cummingsfigcaption{Geometric decay of contraction iterates $d(x_n, x^\ast) \le q^n d(x_0, x^\ast)$.}
+\end{cummingsfig}
+
+\begin{exercises}
+\exercise[1] Suppose $T \colon [0, 1] \to [0, 1]$ satisfies $|T(x) - T(y)| \le \frac{1}{3}|x - y|$.
+\begin{subexlist}
+  \item[a.] Bound the error $|x_4 - x^\ast|$ starting from $x_0 = 0$.
+  \item[b.] Show that iterating twice reduces the error bound by a factor of $1/9$.
+\end{subexlist}
+\exercise*[2] Give an example on $(0, 1]$ showing completeness cannot be omitted in Theorem~2.1.
+\end{exercises}

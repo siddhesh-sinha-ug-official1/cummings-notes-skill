@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="author" content="Cummings Notes Suite Contributors" />
+  <title>Real Functions and Continuity</title>
+</head>
+<body>
+  <h1>Continuous Functions and Compactness</h1>
+  <h2>Topological Equivalence of Continuity</h2>
+  <div class="definition" data-title="Metric Continuity">
+    <p>Let $(X, d_X)$ and $(Y, d_Y)$ be metric spaces. A function $f : X \to Y$ is continuous at $x_0 \in X$ if for every $\varepsilon &gt; 0$ there exists $\delta &gt; 0$ such that $d_X(x, x_0) &lt; \delta$ implies $d_Y(f(x), f(x_0)) &lt; \varepsilon$.</p>
+  </div>
+  <div class="theorem" data-title="Sequential Criterion">
+    <p>A map $f : X \to Y$ between metric spaces is continuous if and only if for every convergent sequence $x_n \to x$ in $X$, the image sequence satisfies $f(x_n) \to f(x)$ in $Y$.</p>
+  </div>
+  <div class="proof">
+    <p>Assume $f$ is continuous at $x$. Given $\varepsilon &gt; 0$, choose $\delta &gt; 0$ from continuity and $N \in \mathbb{N}$ such that $d_X(x_n, x) &lt; \delta$ for $n \ge N$, so $d_Y(f(x_n), f(x)) &lt; \varepsilon$.</p>
+  </div>
+  <div class="example" data-title="Failure Without Compactness">
+    <p>The continuous function $g(x) = 1/x$ on $(0, 1)$ is unbounded above, illustrating why compactness is essential.</p>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Domain</th><th>Condition</th><th>Guaranteed Property</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Compact</td><td>Continuous</td><td>Attains Extremes</td></tr>
+      <tr><td>Connected</td><td>Continuous</td><td>Connected Image</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>

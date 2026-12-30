@@ -1,0 +1,71 @@
+% cummings-adapter-template.sty (Starter Template)
+% SPDX-License-Identifier: 0BSD
+% Project-specific overrides layered cleanly on top of the modular v5.2
+% Cummings style suite. Licensed under 0BSD so users may freely edit and commit
+% this adapter alongside notes, textbooks, arXiv/Overleaf bundles, or GitHub repos.
+%
+% NOTE ON 3-PHASE PREAMBLE ORDER:
+%   Phase 1 (BEFORE \usepackage{cummings-style}): makeidx, biblatex, footmisc, algorithm
+%   Phase 2: \usepackage[theme=playful,...]{cummings-style}
+%   Phase 3 (THIS FILE, AFTER cummings-style): cleveref, autonum, hypcap, \hypersetup, custom operators
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{cummings-adapter}[2026/12/25 v5.2 Project Adapter Template]
+
+% Optional math and diagram packages (post-hyperref safe; skip legacy rsfs under unicode-math)
+\@ifpackageloaded{unicode-math}{}{\IfFileExists{mathrsfs.sty}{\RequirePackage{mathrsfs}}{}}
+\IfFileExists{tikz-cd.sty}{\RequirePackage{tikz-cd}}{}
+% \IfFileExists{cleveref.sty}{\RequirePackage{cleveref}}{}
+
+% Uncomment if Tate-Shafarevich symbol \Sha is used:
+% \cummingsenableSha
+
+% Custom book math operators & localization overrides:
+% \DeclareMathOperator{\im}{im}
+% \DeclareMathOperator{\Gal}{Gal}
+% \renewcommand{\cummingsTheoremName}{Theorem}
+
+% Optional theme-reactive TikZ cover motif for \cummingsmaketitlepage:
+\renewcommand{\cummingscovermotif}{%
+  \begin{tikzpicture}[scale=0.95, line cap=round, line join=round]
+    \draw[cummingsDiagSecondary!55, line width=0.6pt, -stealth] (-2.6,0) -- (2.6,0);
+    \draw[cummingsDiagSecondary!55, line width=0.6pt, -stealth] (0,-1.5) -- (0,1.5);
+    \fill[cummingsDiagSoftA, opacity=0.7] (0,0) ellipse (1.8 and 1.05);
+    \draw[cummingsDiagPrimary, line width=1.1pt] (0,0) ellipse (1.8 and 1.05);
+    \draw[cummingsDiagAccent, line width=0.9pt, dashed] (0,0) circle (0.72);
+    \fill[cummingsDiagHighlight] (0.72,0) circle (2pt);
+  \end{tikzpicture}\par
+}
+
+% Live 2-column Cummings-styled Index (when \usepackage{makeidx} was loaded in Phase 1):
+\@ifpackageloaded{makeidx}{%
+  \renewenvironment{theindex}{%
+    \@ifundefined{chapter}{%
+      \clearpage
+      \phantomsection
+      \section*{\cummingsIndexName}%
+      \markboth{\cummingsIndexName}{}%
+      \addcontentsline{toc}{section}{\cummingsIndexName}%
+    }{%
+      \cleardoublepage
+      \phantomsection
+      \chapter*{\cummingsIndexName}%
+      \markboth{\cummingsIndexName}{}%
+      \addcontentsline{toc}{chapter}{\cummingsIndexName}%
+    }%
+    \begin{small}
+    \raggedright
+    \begin{multicols}{2}
+    \setlength{\parindent}{0pt}%
+    \setlength{\parskip}{1.2pt}%
+    \let\item\@idxitem
+  }{%
+    \end{multicols}
+    \end{small}
+  }%
+  \renewcommand{\@idxitem}{\par\hangindent 1.2em\hangafter 1 }%
+  \renewcommand{\subitem}{\par\hangindent 2.2em\hangafter 1 \hspace*{1.2em}}%
+  \renewcommand{\subsubitem}{\par\hangindent 3.0em\hangafter 1 \hspace*{2.0em}}%
+  \renewcommand{\indexspace}{\par\medskip}%
+}{}
+
+\endinput

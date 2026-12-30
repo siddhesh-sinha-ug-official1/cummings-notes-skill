@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: "Cummings Notes Suite: Pure-Python Multi-Format Converter and Calibrated LaTeX/Typst v5.2 Style Pipeline for Mathematical Notes and Textbooks"
+message: "If you use, fork, or build upon Cummings Notes Suite, please cite it using the metadata below. Typographically inspired by Jay Cummings's mathematics textbooks (independent project, unaffiliated)."
+type: software
+version: "2.0.0"
+date-released: "2026-12-30"
+authors:
+  - given-names: "Siddhesh"
+    family-names: "Sinha"
+    alias: "siddhesh-sinha-ug-official1"
+    email: "siddhesh.sinha.ug.official1@gmail.com"
+license: AGPL-3.0-only
+repository-code: "https://github.com/siddhesh-sinha-ug-official1/cummings-notes-skill"
+keywords:
+  - ai-agents
+  - latex
+  - typst
+  - markdown
+  - html
+  - textbook-typesetting
+  - automated-verification

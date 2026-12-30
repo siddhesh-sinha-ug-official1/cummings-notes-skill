@@ -1,0 +1,80 @@
+\chapter{Metric Spaces and Open Sets}
+
+\section[Axioms, Balls, and Fundamental Properties]{Axioms, Balls, and Fundamental Properties\textsuperscript{$\dagger$}}
+\cummingssecfootnote{$\dagger$Synthetically authored to exercise every v5.2 floating-tab box and typography invariant.}
+
+We begin with the core metric axioms\index{metric space} and verify that open balls generate a Hausdorff topology.
+
+\begin{axiom}[num=1.1, name={Nonnegativity and Symmetry}]
+For all $x, y \in X$, $d(x, y) \ge 0$ with $d(x, y) = 0$ if and only if $x = y$, and $d(x, y) = d(y, x)$.
+\end{axiom}
+
+\begin{definition}[num=1.2, name={Metric Space and Open Ball}, label=def:metric]
+A \emph{metric space}\index{open ball} is a pair $(X, d)$ satisfying Axiom~1.1 together with the triangle inequality
+\[
+  d(x, z) \le d(x, y) + d(y, z) \quad \text{for all } x, y, z \in X.
+\]
+For $x \in X$ and $r > 0$, the \emph{open ball} centered at $x$ of radius $r$ is $B(x; r) = \{y \in X : d(x, y) < r\}$.
+\end{definition}
+
+\begin{lemma}[num=1.3, name={Nested Ball Radius}]
+If $y \in B(x; r)$ and $\delta = r - d(x, y) > 0$, then $B(y; \delta) \subseteq B(x; r)$.
+\end{lemma}
+
+\begin{cummingsproof}
+Let $z \in B(y; \delta)$. By the triangle inequality,
+\[
+  d(x, z) \le d(x, y) + d(y, z) < d(x, y) + (r - d(x, y)) = r,
+\]
+so $z \in B(x; r)$, completing the inclusion.
+\end{cummingsproof}
+
+\begin{proposition}[num=1.4, name={Hausdorff Separation}, label=prop:hausdorff]
+Every metric space $(X, d)$ is Hausdorff:\index{Hausdorff separation} distinct points $x \neq y$ admit disjoint open balls.
+\end{proposition}
+
+\begin{theorem}[num=1.5, name={Lipschitz Continuity}, label=thm:lipschitz]
+Any Lipschitz map $f \colon (X, d_X) \to (Y, d_Y)$ with constant $L \ge 0$ is uniformly continuous.\index{Lipschitz map}
+\end{theorem}
+
+\begin{corollary}[num=1.6, name={Sequential Continuity}]
+If $f$ is Lipschitz and $x_n \to x$ in $X$, then $f(x_n) \to f(x)$ in $Y$.
+\end{corollary}
+
+\begin{principle}[num=1.7, name={Completeness Criterion}]
+Every convergent sequence in a metric space is Cauchy; the converse defines completeness.\index{Cauchy sequence}
+\end{principle}
+
+\begin{conjecture}[num=1.8, name={Discrete Diameter Bound}]
+In a finite equidistant configuration of diameter $D$, pairwise ratios cluster near unity when symmetry holds.
+\end{conjecture}
+
+\begin{example}[num=1.9, name={Discrete Metric}]
+On any set $X$, the discrete distance $d_0(x, y) = 1$ for $x \neq y$ makes every subset simultaneously open and closed.
+\end{example}
+
+\begin{remark}[name={Bounded Tables Inside Boxes}]
+To demonstrate overflow-safe tables inside padded boxes, Table~1 summarizes three canonical metrics cleanly inside \texttt{cummingstable}.
+\end{remark}
+
+\begin{cummingstable}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Space} & \textbf{Metric Formula} & \textbf{Unit Ball Shape} \\
+\midrule
+$\mathbb{R}^2$ Euclidean & $\sqrt{(x_1-y_1)^2 + (x_2-y_2)^2}$ & Circular disk \\
+$\mathbb{R}^2$ Taxicab ($\ell^1$) & $|x_1-y_1| + |x_2-y_2|$ & Rotated square \\
+$\mathbb{R}^2$ Chebyshev ($\ell^\infty$) & $\max(|x_1-y_1|, |x_2-y_2|)$ & Axis-aligned square \\
+\bottomrule
+\end{tabular}
+\end{cummingstable}
+
+\begin{cummingsfig}
+\commutantsquare{X}{Y}{X/{\sim}}{Y/{\sim}}
+\cummingsfigcaption{Figure 1.1: Theme-synced commutative diagram rendered via \texttt{tikz-cd}.}
+\end{cummingsfig}
+
+\begin{exercises}*
+\exercise[1] Verify that $d_1(x, y) = |x_1 - y_1| + |x_2 - y_2|$ satisfies all metric axioms on $\mathbb{R}^2$.
+\exercise*[2] Prove that every finite subset of a metric space is closed.
+\end{exercises}

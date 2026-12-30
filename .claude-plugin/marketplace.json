@@ -1,0 +1,33 @@
+{
+  "name": "cummings-notes-marketplace",
+  "owner": {
+    "name": "Siddhesh Sinha (@siddhesh-sinha-ug-official1)",
+    "email": "siddhesh.sinha.ug.official1@gmail.com"
+  },
+  "metadata": {
+    "description": "Official marketplace for the Cummings Notes Suite (LaTeX and Typst v5.2 textbook conversion).",
+    "version": "2.0.0"
+  },
+  "plugins": [
+    {
+      "name": "cummings-notes-suite",
+      "source": "./",
+      "description": "Convert LaTeX, Typst, Markdown, and HTML mathematics notes into calibrated v5.2 Jay Cummings-style LaTeX and Typst books.",
+      "version": "2.0.0",
+      "author": {
+        "name": "Siddhesh Sinha (@siddhesh-sinha-ug-official1)",
+        "email": "siddhesh.sinha.ug.official1@gmail.com"
+      },
+      "license": "AGPL-3.0-only",
+      "category": "productivity",
+      "tags": [
+        "latex",
+        "typst",
+        "markdown",
+        "html",
+        "mathematics",
+        "textbook"
+      ]
+    }
+  ]
+}

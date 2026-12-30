@@ -1,0 +1,23 @@
+# Cummings Notes Suite (v2.0.0)
+
+> Pure-Python stdlib converter + context-safe AI skill suite for converting **LaTeX**, **Typst**, **Markdown**, and **HTML** lecture notes into **Calibrated v5.2 Jay Cummings-style LaTeX and Typst** textbooks (`theme=playful` default).
+> Copyright (c) 2026 Siddhesh Sinha (@siddhesh-sinha-ug-official1). GNU AGPL-3.0-only with Section 7 Output & Core Style Redistribution Exceptions + 0BSD starter templates (unaffiliated typographic tribute to Jay Cummings).
+
+## Quick AI Installation
+
+- **Vercel `npx skills`:** `npx skills add siddhesh-sinha-ug-official1/cummings-notes-skill`
+- **Multi-platform installer (`tools/install_skills.py`):**
+  Supports `--target auto|agy|agy-plugin|claude|claude-plugin|codex|cursor|gemini-cli|windsurf|opencode`, `--dir PATH`, and fail-closed `--checksum-file RELEASE_CHECKSUMS.json` (or `SHA256SUMS.txt`).
+- **CI-built release archives (`v2.0.0`, checksums in `RELEASE_CHECKSUMS.json`):**
+  `cummings-notes-asynchronous-v2.0.0.zip`, `cummings-notes-synchronous-v2.0.0.zip`, `cummings-notes-suite-cowork-v2.0.0.zip`.
+- **Zero-tool chat instructions (Mode B / Custom GPT / Gem / Claude Project):**
+  `https://raw.githubusercontent.com/siddhesh-sinha-ug-official1/cummings-notes-skill/v2.0.0/skills/cummings-notes-synchronous/SKILL.md`
+
+## Core Capabilities & Docs
+
+- `core/cummings_notes/`: Pure-Python stdlib parsers (`parse_latex.py`, `parse_markup.py`), IR + prose word retention (`ir.py`), bidirectional LaTeX<->Typst math bridge (`math_bridge.py`), dual v5.2 emitters (`emitters.py`), 20+ lint/audit/polish/catalog checks (`quality.py`), safe MiKTeX/TeX Live/Typst compiler (`compiler.py`), and 12-subcommand CLI (`cli.py`).
+- `AGENTS.md`: Cross-platform install guide and contributor invariants.
+- `README.md`: Overview, architecture pipeline, platform matrix, showcase previews, and quick start.
+- `docs/ARCHITECTURE.md`: $z = x + iy$ split, CLI subcommands, clustered `db/review_queue.json`, strict writer ownership (`db/audit.json` vs `db/visual_review.json`), and v5.2 style specs.
+- `docs/PLATFORM_INSTALL_GUIDE.md`: Step-by-step setup for every supported AI host.
+- `LICENSE`, `LICENSE-EXCEPTIONS.md`, `NOTICE`: Legal terms, Jay Cummings attribution/non-endorsement disclaimer, and third-party notices.

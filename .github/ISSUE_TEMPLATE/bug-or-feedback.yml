@@ -1,0 +1,37 @@
+name: Bug Report, Style Feedback, or Edge Case
+description: Share a bug, formatting edge case, OCR pattern, or platform install issue.
+title: "[Feedback] "
+labels:
+  - feedback
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing feedback on Cummings Notes Suite! Keep notes concise—anything from a LaTeX/Typst edge case to an installer request for another AI platform helps.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Topic
+      options:
+        - Bug / Edge Case
+        - LaTeX / Typst Styling
+        - Platform Install / Plugin Manifest
+        - Documentation / Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment & Platform
+      description: AI host (Antigravity, Claude Code/Cowork, Codex, Cursor, etc.), OS, Python & TeX/Typst versions.
+      placeholder: "e.g., Claude Code, Windows 11, Python 3.13, MiKTeX pdflatex"
+    validations:
+      required: false
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Describe what happened and include JSON diagnostics from cummings-notes or cummings_book.py if relevant.
+      placeholder: "Share steps, unexpected behavior, or ideas here..."
+    validations:
+      required: true

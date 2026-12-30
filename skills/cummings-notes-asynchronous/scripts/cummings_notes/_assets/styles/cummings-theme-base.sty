@@ -1,0 +1,348 @@
+% cummings-theme-base.sty
+% SPDX-License-Identifier: AGPL-3.0-only
+% Modular design-token layer for the Calibrated v5.2 Jay Cummings Textbook Style.
+% Copyright (c) 2026 Siddhesh Sinha (@siddhesh-sinha-ug-official1).
+% Licensed under GNU AGPL-3.0-only with Section 7 Compiled Document Output
+% and Unmodified Core Style-File Redistribution Exceptions (see LICENSE-EXCEPTIONS.md).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{cummings-theme-base}[2026/12/25 v5.2 Design tokens for Cummings textbook style]
+
+\RequirePackage{xcolor}
+\RequirePackage{kvoptions}
+\RequirePackage{etoolbox}
+
+\SetupKeyvalOptions{
+  family=cummings,
+  prefix=cummings@
+}
+
+\DeclareStringOption[playful]{theme}
+\DeclareStringOption[exact]{margins}
+\DeclareStringOption[letter]{paper}
+\DeclareBoolOption[false]{colorlinks}
+\DeclareBoolOption[false]{breakable}
+\DeclareBoolOption[false]{openany}
+\DeclareBoolOption[false]{showgrid}
+\DeclareBoolOption[false]{protipsintoc}
+\DeclareBoolOption[false]{nohyperref}
+\DeclareBoolOption[true]{microtype}
+\DeclareBoolOption[true]{lmodern}
+\ProcessKeyvalOptions*
+
+% -----------------------------------------------------------------------------
+% Book metadata (override in preamble via \cummingsbooktitle{...}, etc.)
+% -----------------------------------------------------------------------------
+\newcommand{\cummings@booktitle}{Book Title}
+\newcommand{\cummings@headtitle}{}
+\newcommand{\cummings@subtitle}{A Long-Form Mathematics Textbook}
+\newcommand{\cummings@author}{Author Name}
+\newcommand{\cummings@affiliation}{}
+\newcommand{\cummings@coverart}{}
+\newcommand{\cummings@chaplabel}{Chapter}
+
+\newcommand{\cummingsbooktitle}[1]{\renewcommand{\cummings@booktitle}{#1}}
+\newcommand{\cummingsheadtitle}[1]{\renewcommand{\cummings@headtitle}{#1}}
+\newcommand{\cummingssubtitle}[1]{\renewcommand{\cummings@subtitle}{#1}}
+\newcommand{\cummingsauthor}[1]{\renewcommand{\cummings@author}{#1}}
+\newcommand{\cummingsaffiliation}[1]{\renewcommand{\cummings@affiliation}{#1}}
+\newcommand{\cummingscoverart}[1]{\renewcommand{\cummings@coverart}{#1}}
+
+% -----------------------------------------------------------------------------
+% Localizable / overridable box & section labels (override in 0BSD adapter)
+% -----------------------------------------------------------------------------
+\providecommand{\cummingsDefinitionName}{Definition}
+\providecommand{\cummingsFactName}{Fact}
+\providecommand{\cummingsNotationName}{Notation}
+\providecommand{\cummingsAxiomName}{Axiom}
+\providecommand{\cummingsPropertyName}{Property}
+\providecommand{\cummingsPropositionName}{Proposition}
+\providecommand{\cummingsTheoremName}{Theorem}
+\providecommand{\cummingsLemmaName}{Lemma}
+\providecommand{\cummingsCorollaryName}{Corollary}
+\providecommand{\cummingsPrincipleName}{Principle}
+\providecommand{\cummingsConjectureName}{Conjecture}
+\providecommand{\cummingsFakePropositionName}{Fake Proposition}
+\providecommand{\cummingsExampleName}{Example}
+\providecommand{\cummingsRemarkName}{Remark}
+\providecommand{\cummingsNoteboxName}{Note}
+\providecommand{\cummingsProofName}{Proof.}
+\providecommand{\cummingsFakeProofName}{Fake Proof.}
+\providecommand{\cummingsProofIdeaName}{Proof Idea.}
+\providecommand{\cummingsProofSketchName}{Proof Sketch.}
+\providecommand{\cummingsScratchWorkName}{Scratch Work.}
+\providecommand{\cummingsSolutionName}{Solution.}
+\providecommand{\cummingsExerciseName}{Exercise}
+\providecommand{\cummingsExercisesTitle}{Exercises}
+\providecommand{\cummingsAppendixLabel}{Appendix:}
+\providecommand{\cummingsIndexName}{Index}
+
+% -----------------------------------------------------------------------------
+% Core color tokens (grayscale base)
+% -----------------------------------------------------------------------------
+\definecolor{cummingsDark}{gray}{0.15}
+\definecolor{cummingsGray}{gray}{0.50}
+\definecolor{cummingsBoxBg}{HTML}{FFFFFF}
+\definecolor{cummingsBoxBgAlt}{HTML}{FFFFFF}
+\definecolor{cummingsTabText}{HTML}{FFFFFF}
+\definecolor{cummingsText}{HTML}{000000}
+\definecolor{cummingsRule}{HTML}{000000}
+\definecolor{cummingsOutline}{HTML}{000000}
+\definecolor{cummingsOutlineBg}{HTML}{FFFFFF}
+\definecolor{cummingsFakeRed}{RGB}{255,0,0}
+\definecolor{cummingsLink}{HTML}{000000}
+\definecolor{cummingsAccent}{gray}{0.15}
+
+% Per-environment semantic color tokens
+\colorlet{cummingsDefColor}{cummingsGray}
+\colorlet{cummingsDefBg}{cummingsBoxBgAlt}
+\colorlet{cummingsFactColor}{cummingsGray}
+\colorlet{cummingsFactBg}{cummingsBoxBgAlt}
+\colorlet{cummingsPropColor}{cummingsDark}
+\colorlet{cummingsPropBg}{cummingsBoxBg}
+\colorlet{cummingsThmColor}{cummingsDark}
+\colorlet{cummingsThmBg}{cummingsBoxBg}
+\colorlet{cummingsLemColor}{cummingsDark}
+\colorlet{cummingsLemBg}{cummingsBoxBg}
+\colorlet{cummingsCorColor}{cummingsDark}
+\colorlet{cummingsCorBg}{cummingsBoxBg}
+\colorlet{cummingsPrinColor}{cummingsDark}
+\colorlet{cummingsPrinBg}{cummingsBoxBg}
+\colorlet{cummingsConjColor}{cummingsDark}
+\colorlet{cummingsConjBg}{cummingsBoxBg}
+\colorlet{cummingsFakeColor}{cummingsDark}
+\colorlet{cummingsFakeBg}{cummingsBoxBg}
+\colorlet{cummingsExBoxColor}{cummingsGray}
+\colorlet{cummingsExBoxBg}{cummingsBoxBgAlt}
+\colorlet{cummingsRemColor}{cummingsGray}
+\colorlet{cummingsRemBg}{cummingsBoxBgAlt}
+
+% Headings & unboxed element tokens
+\colorlet{cummingsChapColor}{cummingsText}
+\colorlet{cummingsSecColor}{cummingsText}
+\colorlet{cummingsProofColor}{cummingsText}
+\colorlet{cummingsIdeaColor}{cummingsText}
+\colorlet{cummingsExColor}{cummingsText}
+\colorlet{cummingsBannerColor}{cummingsText}
+
+% Theme-synced vector TikZ diagram tokens
+\colorlet{cummingsDiagPrimary}{cummingsDark}
+\colorlet{cummingsDiagSecondary}{cummingsGray}
+\colorlet{cummingsDiagAccent}{cummingsDark}
+\colorlet{cummingsDiagHighlight}{cummingsGray}
+\colorlet{cummingsDiagSoftA}{cummingsBoxBg}
+\colorlet{cummingsDiagSoftB}{cummingsBoxBgAlt}
+\colorlet{cummingsDiagSoftC}{cummingsBoxBgAlt}
+
+% Pastel diagram palette matching Cummings's geometric tiling figures
+\definecolor{cummingsTileBlue}{HTML}{B2B2FF}
+\definecolor{cummingsTileGreen}{HTML}{B2FFB2}
+\definecolor{cummingsTileRed}{HTML}{FFB2B2}
+\definecolor{cummingsTileYellow}{HTML}{FFFAC2}
+\definecolor{cummingsShadeLight}{HTML}{E5E6E5}
+\definecolor{cummingsShadeMid}{HTML}{CCCCCC}
+\definecolor{cummingsShadeDark}{HTML}{999999}
+
+% Helper command for user-defined palettes:
+%   \cummingsSetPalette{darkHex}{grayHex}{boxBgHex}{boxBgAltHex}{tabTextHex}
+\newcommand{\cummingsSetPalette}[5]{%
+  \definecolor{cummingsDark}{HTML}{#1}%
+  \definecolor{cummingsGray}{HTML}{#2}%
+  \definecolor{cummingsBoxBg}{HTML}{#3}%
+  \definecolor{cummingsBoxBgAlt}{HTML}{#4}%
+  \definecolor{cummingsTabText}{HTML}{#5}%
+  \cummings@syncuniform
+  \colorlet{cummingsAccent}{cummingsDark}%
+}
+
+% Synchronize all semantic & diagram tokens for uniform themes
+\newcommand{\cummings@syncuniform}{%
+  \colorlet{cummingsDefColor}{cummingsGray}%
+  \colorlet{cummingsDefBg}{cummingsBoxBgAlt}%
+  \colorlet{cummingsFactColor}{cummingsGray}%
+  \colorlet{cummingsFactBg}{cummingsBoxBgAlt}%
+  \colorlet{cummingsPropColor}{cummingsDark}%
+  \colorlet{cummingsPropBg}{cummingsBoxBg}%
+  \colorlet{cummingsThmColor}{cummingsDark}%
+  \colorlet{cummingsThmBg}{cummingsBoxBg}%
+  \colorlet{cummingsLemColor}{cummingsDark}%
+  \colorlet{cummingsLemBg}{cummingsBoxBg}%
+  \colorlet{cummingsCorColor}{cummingsDark}%
+  \colorlet{cummingsCorBg}{cummingsBoxBg}%
+  \colorlet{cummingsPrinColor}{cummingsDark}%
+  \colorlet{cummingsPrinBg}{cummingsBoxBg}%
+  \colorlet{cummingsConjColor}{cummingsDark}%
+  \colorlet{cummingsConjBg}{cummingsBoxBg}%
+  \colorlet{cummingsFakeColor}{cummingsDark}%
+  \colorlet{cummingsFakeBg}{cummingsBoxBg}%
+  \colorlet{cummingsExBoxColor}{cummingsGray}%
+  \colorlet{cummingsExBoxBg}{cummingsBoxBgAlt}%
+  \colorlet{cummingsRemColor}{cummingsGray}%
+  \colorlet{cummingsRemBg}{cummingsBoxBgAlt}%
+  \colorlet{cummingsOutlineBg}{white}%
+  \colorlet{cummingsOutline}{cummingsDark}%
+  \colorlet{cummingsRule}{cummingsDark}%
+  \colorlet{cummingsChapColor}{cummingsDark}%
+  \colorlet{cummingsSecColor}{cummingsGray}%
+  \colorlet{cummingsProofColor}{cummingsDark}%
+  \colorlet{cummingsIdeaColor}{cummingsGray}%
+  \colorlet{cummingsExColor}{cummingsDark}%
+  \colorlet{cummingsBannerColor}{cummingsDark}%
+  \colorlet{cummingsDiagPrimary}{cummingsDark}%
+  \colorlet{cummingsDiagSecondary}{cummingsGray}%
+  \colorlet{cummingsDiagAccent}{cummingsDark}%
+  \colorlet{cummingsDiagHighlight}{cummingsGray}%
+  \colorlet{cummingsDiagSoftA}{cummingsBoxBg}%
+  \colorlet{cummingsDiagSoftB}{cummingsBoxBgAlt}%
+  \colorlet{cummingsDiagSoftC}{cummingsBoxBgAlt}%
+}
+
+\newcommand{\cummings@applytheme}[1]{%
+  \edef\cummings@resolvedtheme{#1}%
+  \ifdefstring{\cummings@resolvedtheme}{grayscale}{%
+    \definecolor{cummingsDark}{gray}{0.15}%
+    \definecolor{cummingsGray}{gray}{0.50}%
+    \definecolor{cummingsBoxBg}{HTML}{FFFFFF}%
+    \definecolor{cummingsBoxBgAlt}{HTML}{FFFFFF}%
+    \definecolor{cummingsTabText}{HTML}{FFFFFF}%
+    \definecolor{cummingsLink}{HTML}{000000}%
+    \cummings@syncuniform
+    \colorlet{cummingsRule}{cummingsText}%
+    \colorlet{cummingsOutline}{cummingsText}%
+    \colorlet{cummingsChapColor}{cummingsText}%
+    \colorlet{cummingsSecColor}{cummingsText}%
+    \colorlet{cummingsProofColor}{cummingsText}%
+    \colorlet{cummingsIdeaColor}{cummingsText}%
+    \colorlet{cummingsExColor}{cummingsText}%
+    \colorlet{cummingsBannerColor}{cummingsText}%
+  }{%
+  \ifdefstring{\cummings@resolvedtheme}{playful}{%
+    % Calibrated v5.2 distinct per-box-type palette
+    \definecolor{cummingsDark}{HTML}{3730A3}%
+    \definecolor{cummingsGray}{HTML}{0F766E}%
+    \definecolor{cummingsBoxBg}{HTML}{EEF2FF}%
+    \definecolor{cummingsBoxBgAlt}{HTML}{F0FDFA}%
+    \definecolor{cummingsTabText}{HTML}{FFFFFF}%
+    \definecolor{cummingsThmColor}{HTML}{6D28D9}%   Vivid Violet (Theorem)
+    \definecolor{cummingsThmBg}{HTML}{F5F3FF}%
+    \definecolor{cummingsPropColor}{HTML}{3730A3}%  Royal Indigo (Proposition)
+    \definecolor{cummingsPropBg}{HTML}{EEF2FF}%
+    \definecolor{cummingsLemColor}{HTML}{15803D}%   Emerald Green (Lemma)
+    \definecolor{cummingsLemBg}{HTML}{F0FDF4}%
+    \definecolor{cummingsCorColor}{HTML}{0369A1}%   Sky Ocean Blue (Corollary)
+    \definecolor{cummingsCorBg}{HTML}{F0F9FF}%
+    \definecolor{cummingsDefColor}{HTML}{0F766E}%   Teal (Definition & Notation)
+    \definecolor{cummingsDefBg}{HTML}{F0FDFA}%
+    \definecolor{cummingsConjColor}{HTML}{BE123C}%  Coral Crimson (Conjecture)
+    \definecolor{cummingsConjBg}{HTML}{FFF1F2}%
+    \definecolor{cummingsFakeColor}{HTML}{BE123C}%  Coral Crimson (Fake Proposition)
+    \definecolor{cummingsFakeBg}{HTML}{FFF1F2}%
+    \definecolor{cummingsExBoxColor}{HTML}{B45309}% Warm Amber (Example box)
+    \definecolor{cummingsExBoxBg}{HTML}{FFFBEB}%
+    \definecolor{cummingsRemColor}{HTML}{9333EA}%   Orchid Purple (Remark & Notebox)
+    \definecolor{cummingsRemBg}{HTML}{FAF5FF}%
+    \definecolor{cummingsFactColor}{HTML}{B45309}%  Warm Amber (Fact & Axiom)
+    \definecolor{cummingsFactBg}{HTML}{FFFBEB}%
+    \definecolor{cummingsPrinColor}{HTML}{1D4ED8}%  Azure Blue (Principle)
+    \definecolor{cummingsPrinBg}{HTML}{EFF6FF}%
+    \definecolor{cummingsOutline}{HTML}{3B82F6}%
+    \definecolor{cummingsOutlineBg}{HTML}{F8FAFC}%
+    \definecolor{cummingsRule}{HTML}{3730A3}%
+    \colorlet{cummingsChapColor}{cummingsPropColor}%
+    \colorlet{cummingsSecColor}{cummingsDefColor}%
+    \colorlet{cummingsProofColor}{cummingsPropColor}%
+    \colorlet{cummingsIdeaColor}{cummingsFactColor}%
+    \colorlet{cummingsExColor}{cummingsPropColor}%
+    \colorlet{cummingsBannerColor}{cummingsPropColor}%
+    \colorlet{cummingsLink}{cummingsCorColor}%
+    \colorlet{cummingsDiagPrimary}{cummingsPropColor}%
+    \colorlet{cummingsDiagSecondary}{cummingsDefColor}%
+    \colorlet{cummingsDiagAccent}{cummingsFactColor}%
+    \colorlet{cummingsDiagHighlight}{cummingsConjColor}%
+    \colorlet{cummingsDiagSoftA}{cummingsPropBg}%
+    \colorlet{cummingsDiagSoftB}{cummingsDefBg}%
+    \colorlet{cummingsDiagSoftC}{cummingsFactBg}%
+  }{%
+  \ifdefstring{\cummings@resolvedtheme}{cobalt}{%
+    \definecolor{cummingsDark}{HTML}{1B365D}%
+    \definecolor{cummingsGray}{HTML}{507295}%
+    \definecolor{cummingsBoxBg}{HTML}{F7FAFC}%
+    \definecolor{cummingsBoxBgAlt}{HTML}{F4F7FA}%
+    \definecolor{cummingsTabText}{HTML}{FFFFFF}%
+    \definecolor{cummingsLink}{HTML}{1B365D}%
+    \cummings@syncuniform
+  }{%
+  \ifdefstring{\cummings@resolvedtheme}{forest}{%
+    \definecolor{cummingsDark}{HTML}{1B4332}%
+    \definecolor{cummingsGray}{HTML}{52796F}%
+    \definecolor{cummingsBoxBg}{HTML}{F5FAF7}%
+    \definecolor{cummingsBoxBgAlt}{HTML}{F4F8F6}%
+    \definecolor{cummingsTabText}{HTML}{FFFFFF}%
+    \definecolor{cummingsLink}{HTML}{1B4332}%
+    \cummings@syncuniform
+  }{%
+  \ifdefstring{\cummings@resolvedtheme}{burgundy}{%
+    \definecolor{cummingsDark}{HTML}{5C1D2E}%
+    \definecolor{cummingsGray}{HTML}{8A5A67}%
+    \definecolor{cummingsBoxBg}{HTML}{FCF7F8}%
+    \definecolor{cummingsBoxBgAlt}{HTML}{FAF6F7}%
+    \definecolor{cummingsTabText}{HTML}{FFFFFF}%
+    \definecolor{cummingsLink}{HTML}{5C1D2E}%
+    \cummings@syncuniform
+  }{%
+    \PackageWarning{cummings-theme-base}{Unknown theme `\cummings@resolvedtheme`; falling back to grayscale}%
+    \definecolor{cummingsDark}{gray}{0.15}%
+    \definecolor{cummingsGray}{gray}{0.50}%
+    \definecolor{cummingsBoxBg}{HTML}{FFFFFF}%
+    \definecolor{cummingsBoxBgAlt}{HTML}{FFFFFF}%
+    \definecolor{cummingsTabText}{HTML}{FFFFFF}%
+    \definecolor{cummingsLink}{HTML}{000000}%
+    \cummings@syncuniform
+  }}}}}%
+  \colorlet{cummingsAccent}{cummingsDark}%
+}
+
+\cummings@applytheme{\cummings@theme}
+
+% Public runtime theme switcher
+\newcommand{\cummingsthemeset}[1]{\cummings@applytheme{#1}}
+
+% -----------------------------------------------------------------------------
+% Geometric & typographic tokens (calibrated from measured Cummings PDF medians)
+% -----------------------------------------------------------------------------
+\newlength{\cummingsBoxRule}          \setlength{\cummingsBoxRule}{2pt}
+\newlength{\cummingsBoxPadX}          \setlength{\cummingsBoxPadX}{7.5pt}
+\newlength{\cummingsBoxPadTop}        \setlength{\cummingsBoxPadTop}{18pt}
+\newlength{\cummingsBoxPadBot}        \setlength{\cummingsBoxPadBot}{9.5pt}
+\newlength{\cummingsBoxSpaceAbove}    \setlength{\cummingsBoxSpaceAbove}{24pt}
+\newlength{\cummingsBoxSpaceBelow}    \setlength{\cummingsBoxSpaceBelow}{14pt}
+\newlength{\cummingsTabXShift}        \setlength{\cummingsTabXShift}{13.2pt}
+\newlength{\cummingsTabPadX}          \setlength{\cummingsTabPadX}{21.2pt}
+\newlength{\cummingsTabPadTop}        \setlength{\cummingsTabPadTop}{7.2pt}
+\newlength{\cummingsTabPadBot}        \setlength{\cummingsTabPadBot}{6.5pt}
+\newlength{\cummingsTabRise}          \setlength{\cummingsTabRise}{13.2pt}
+\newlength{\cummingsOutlineRule}      \setlength{\cummingsOutlineRule}{0.4pt}
+\newlength{\cummingsHeadRule}         \setlength{\cummingsHeadRule}{0.4pt}
+\newskip\cummingsProofSpaceAbove      \setlength{\cummingsProofSpaceAbove}{10pt plus 2pt minus 2pt}
+\newskip\cummingsIdeaSpaceAbove       \setlength{\cummingsIdeaSpaceAbove}{10pt plus 2pt minus 2pt}
+\newskip\cummingsExerciseSpace        \setlength{\cummingsExerciseSpace}{15pt plus 2pt minus 2pt}
+\newlength{\cummingsSubExItemSep}     \setlength{\cummingsSubExItemSep}{8.5pt}
+\newlength{\cummingsProseListItemSep} \setlength{\cummingsProseListItemSep}{3.5pt}
+\newlength{\cummingsChapAfterSkip}    \setlength{\cummingsChapAfterSkip}{40.6pt}
+
+% Typography hooks
+\newcommand{\cummingsTabFont}{\bfseries\large}
+\newcommand{\cummingsEnvHeadFont}{\bfseries}
+\newcommand{\cummingsEnvNameFont}{\normalfont\itshape}
+\newcommand{\cummingsEnvBodyFont}{\normalfont}
+\newcommand{\cummingsProofHeadFont}{\bfseries\itshape}
+\newcommand{\cummingsFakeProofHeadFont}{\normalfont\itshape}
+\newcommand{\cummingsExerciseHeadFont}{\large\bfseries}
+\newcommand{\cummingsChapterFont}{\Huge\bfseries}
+\newcommand{\cummingsSectionFont}{\Large\bfseries}
+\newcommand{\cummingsUnnumSubFont}{\large\bfseries}
+\providecommand{\cummingsSubsectionFont}{\cummingsUnnumSubFont}
+\newcommand{\cummingsBannerFont}{\Huge\normalfont}
+\newcommand{\cummingsMiniBannerFont}{\normalsize\normalfont}
+\newcommand{\cummingsHeaderFont}{\scshape}
+
+\endinput

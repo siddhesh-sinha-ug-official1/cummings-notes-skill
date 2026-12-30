@@ -1,0 +1,32 @@
+name: Commercial Licensing or Collaboration Inquiry
+description: Inquire about commercial dual-licensing, enterprise/SaaS integration, or engineering collaboration.
+title: "[Inquiry] "
+labels:
+  - inquiry
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Welcome! You are always welcome to email privately at **siddhesh.sinha.ug.official1@gmail.com**, or leave a note here for follow-up.
+  - type: input
+    id: org_context
+    attributes:
+      label: Name / Organization / Context
+      placeholder: "e.g., Your name, team, lab, or company"
+    validations:
+      required: true
+  - type: textarea
+    id: use_case
+    attributes:
+      label: What are you exploring or building?
+      description: Briefly describe the integration, commercial licensing scope, or collaboration you have in mind.
+    validations:
+      required: true
+  - type: input
+    id: reply_to
+    attributes:
+      label: Best Way to Reach You
+      description: Email address or preferred handle for follow-up.
+      placeholder: "you@example.com"
+    validations:
+      required: true
