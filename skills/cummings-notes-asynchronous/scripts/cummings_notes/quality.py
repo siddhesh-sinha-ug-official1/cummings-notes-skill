@@ -484,7 +484,7 @@ def lint_tex_file(
                         opts = [cand] if cand.suffix else [cand] + [cand.with_suffix(e) for e in (".pdf", ".png", ".jpg", ".jpeg", ".eps")]
                         for c_img in opts:
                             if c_img != cand:
-                                io_safe.resolve_contained_path(ws, c_img.relative_to(ws), input_root=ws)
+                                io_safe.resolve_contained_path(ws, c_img.resolve().relative_to(ws.resolve()), input_root=ws)
                             if c_img.is_file():
                                 found_img = True
                                 break
@@ -772,7 +772,7 @@ def lint_typst_workspace(workspace: pathlib.Path) -> tuple[list[dict[str, Any]],
     _walk(entry)
 
     for fp in to_check:
-        rel = fp.relative_to(ws).as_posix()
+        rel = fp.resolve().relative_to(ws.resolve()).as_posix()
         raw = io_safe.read_text_safe(fp)
         spans = lexers.scan_typst_spans(raw)
         non_comment = [sp for sp in spans if sp.kind not in ("LINE_COMMENT", "BLOCK_COMMENT", "RAW_BLOCK")]
@@ -1613,7 +1613,7 @@ def polish_workspace(
             orig,
             upgrade_styles=upgrade_styles,
             tighten_stretch=tighten_stretch,
-            file_rel=tf.relative_to(ws).as_posix(),
+            file_rel=tf.resolve().relative_to(ws.resolve()).as_posix(),
             box_kind_map=env_info["box_kind_map"],
             extra_proof_envs=env_info["proof_envs"],
         )
@@ -1675,12 +1675,12 @@ def polish_workspace(
     else:
         cat_res = None
     if report_path:
-        io_safe.atomic_write_json(report_path, {"stats": dict(total_stats), "files_changed": [p.relative_to(ws).as_posix() for p, _ in rewrites], "review_queue": queue})
+        io_safe.atomic_write_json(report_path, {"stats": dict(total_stats), "files_changed": [p.resolve().relative_to(ws.resolve()).as_posix() for p, _ in rewrites], "review_queue": queue})
 
     res_pol: dict[str, Any] = {
         "applied": did_apply,
         "aborted_by_retention_guard": aborted_by_guard,
-        "files_modified": [p.relative_to(ws).as_posix() for p, _ in rewrites],
+        "files_modified": [p.resolve().relative_to(ws.resolve()).as_posix() for p, _ in rewrites],
         "stats": dict(total_stats),
         "review_queue": queue,
     }
@@ -2205,7 +2205,7 @@ def scan_pedagogical_catalog(
         math_close_ln_re = re.compile(r"(?:\\\]|\$\$|\\end\{(?:equation\*?|align\*?|gather\*?|multline\*?)\})\s*$")
 
         for tf in tex_files:
-            rel = tf.relative_to(ws).as_posix()
+            rel = tf.resolve().relative_to(ws.resolve()).as_posix()
             raw = io_safe.read_text_safe(tf)
             _line_of = _make_line_lookup(raw)
             masked = _mask_tex_comments_preserving_lines(raw)
@@ -2462,7 +2462,7 @@ def scan_pedagogical_catalog(
         typ_env_pat = re.compile(r"(?:^|(?<=[\s\n]))#(" + "|".join(sorted(all_typ, key=len, reverse=True)) + r")\b")
 
         for tf in _discover_typst_project_files(ws):
-            rel = tf.relative_to(ws).as_posix()
+            rel = tf.resolve().relative_to(ws.resolve()).as_posix()
             raw = io_safe.read_text_safe(tf)
             _line_of_t = _make_line_lookup(raw)
             spans = lexers.scan_typst_spans(raw)
@@ -2711,7 +2711,7 @@ def merge_pedagogical_proposals(workspace: pathlib.Path) -> dict[str, Any]:
     sources: list[tuple[str, list[dict[str, Any]]]] = []
     if shard_files:
         for sf in shard_files:
-            sources.append((sf.relative_to(ws).as_posix(), _extract_proposal_records(json.loads(io_safe.read_text_safe(sf)))))
+            sources.append((sf.resolve().relative_to(ws.resolve()).as_posix(), _extract_proposal_records(json.loads(io_safe.read_text_safe(sf)))))
     elif merged_p.is_file():
         sources.append(("db/pedagogical_proposals.json", _extract_proposal_records(json.loads(io_safe.read_text_safe(merged_p)))))
 
@@ -2769,7 +2769,7 @@ def merge_pedagogical_proposals(workspace: pathlib.Path) -> dict[str, Any]:
         "unreviewed_ids": unreviewed_ids,
         "invalid_count": len(invalid_entries),
         "invalid_entries": invalid_entries,
-        "shard_files": [sf.relative_to(ws).as_posix() for sf in shard_files],
+        "shard_files": [sf.resolve().relative_to(ws.resolve()).as_posix() for sf in shard_files],
         "proposals": ordered_proposals,
     }
     db_dir = ws / "db"

@@ -80,7 +80,7 @@ def _resolve_tex_source(base_dir: pathlib.Path, rel_target: str, input_root: pat
         return cand
     if cand.suffix == "":
         with_tex = cand.with_suffix(".tex")
-        io_safe.resolve_contained_path(input_root, with_tex.relative_to(input_root.resolve()), input_root=input_root)
+        io_safe.resolve_contained_path(input_root, with_tex.resolve().relative_to(input_root.resolve()), input_root=input_root)
         if with_tex.is_file():
             return with_tex
     cand_root = io_safe.resolve_contained_path(input_root, rel_target, input_root=input_root)
@@ -88,7 +88,7 @@ def _resolve_tex_source(base_dir: pathlib.Path, rel_target: str, input_root: pat
         return cand_root
     if cand_root.suffix == "":
         with_tex = cand_root.with_suffix(".tex")
-        io_safe.resolve_contained_path(input_root, with_tex.relative_to(input_root.resolve()), input_root=input_root)
+        io_safe.resolve_contained_path(input_root, with_tex.resolve().relative_to(input_root.resolve()), input_root=input_root)
         if with_tex.is_file():
             return with_tex
     return None
@@ -170,9 +170,9 @@ def _find_contained_image(
         candidates = [cand] if cand.suffix else [cand] + [cand.with_suffix(ext) for ext in _IMAGE_EXT_CANDIDATES]
         for c in candidates:
             if c != cand:
-                io_safe.resolve_contained_path(input_root, c.relative_to(root_res), input_root=input_root)
+                io_safe.resolve_contained_path(input_root, c.resolve().relative_to(root_res), input_root=input_root)
             if c.is_file():
-                rel = c.relative_to(root_res)
+                rel = c.resolve().relative_to(root_res)
                 # Disambiguate colliding basenames deterministically (<parent>_<name>)
                 key = c.name
                 if key in image_map and image_map[key].resolve() != c.resolve():
@@ -774,7 +774,7 @@ def parse_latex_project(
 
     # Collect .bib files
     for b in sorted(root_dir.rglob("*.bib")):
-        meta.bib_files.append(b.relative_to(root_dir).as_posix())
+        meta.bib_files.append(b.resolve().relative_to(root_dir.resolve()).as_posix())
     if re.search(r"\\(?:usepackage(?:\[[^\]]*\])?\{biblatex\}|addbibresource\b|printbibliography\b)", preamble + full_clean):
         meta.bib_mode = "biblatex"
 

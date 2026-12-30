@@ -192,11 +192,18 @@ def _move_aside_existing(workspace: pathlib.Path, stems: tuple[str, ...] = ("mai
 
 def _restore_backups(moved: list[tuple[pathlib.Path, pathlib.Path]]) -> None:
     for orig, bak in moved:
-        try:
-            if bak.exists():
+        if not bak.exists():
+            continue
+        for attempt in range(5):
+            try:
                 os.replace(str(bak), str(orig))
-        except OSError:
-            pass
+                break
+            except PermissionError:
+                if attempt == 4:
+                    break
+                time.sleep(0.05 * (attempt + 1))
+            except OSError:
+                break
 
 
 def _cleanup_backups(moved: list[tuple[pathlib.Path, pathlib.Path]]) -> None:

@@ -7,7 +7,7 @@ name = "cummings-notes"
 version = "2.0.0"
 description = "Deterministic multi-format (LaTeX/Typst/Markdown/HTML) converter and compiler into Jay Cummings mathematics textbook style."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = {text = "AGPL-3.0-only"}
 authors = [
   {name = "Siddhesh Sinha (@siddhesh-sinha-ug-official1)"}

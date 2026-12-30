@@ -3,16 +3,16 @@
   "version": "2.0.0",
   "artifacts": {
     "cummings-notes-asynchronous-v2.0.0.zip": {
-      "sha256": "6dec9695d484a542386d95f5f9d519ae7517a1b08969b24c091b7950a3f0ea40",
-      "size_bytes": 218863
+      "sha256": "c19ba1920bf72e6bdc451b91f7ec3036e080e5c99d506bfb249b4660a2870f77",
+      "size_bytes": 218963
     },
     "cummings-notes-suite-cowork-v2.0.0.zip": {
-      "sha256": "5158a1336d90695e6944840310722cae76fc73db5da62391b1c8102c4d582f10",
-      "size_bytes": 420042
+      "sha256": "bcddf3301bf2533caa827f2238c7310d312cfd1d6dfb3de9a284f82572946348",
+      "size_bytes": 420242
     },
     "cummings-notes-synchronous-v2.0.0.zip": {
-      "sha256": "bf54811c6d4a31b1207da33979c02593c5dab41ab15632144cb502ea908df086",
-      "size_bytes": 214907
+      "sha256": "0557710f697c14d861ac4394114dc17ce622c32ef2e7ca6b3a5443c8a463845c",
+      "size_bytes": 215007
     }
   }
 }

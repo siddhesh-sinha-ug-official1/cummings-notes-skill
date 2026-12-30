@@ -43,7 +43,7 @@ def _find_contained_media(src: str, *, base_dir: pathlib.Path, input_root: pathl
     if cand.is_file():
         key = cand.name
         if key in image_map and image_map[key].resolve() != cand.resolve():
-            parent_slug = re.sub(r"[^A-Za-z0-9_-]+", "_", cand.relative_to(input_root.resolve()).parent.as_posix()).strip("_") or "sub"
+            parent_slug = re.sub(r"[^A-Za-z0-9_-]+", "_", cand.resolve().relative_to(input_root.resolve()).parent.as_posix()).strip("_") or "sub"
             key = f"{parent_slug}_{cand.name}"
         image_map[key] = cand.resolve()
         return f"images/{key}"
@@ -246,7 +246,7 @@ def parse_markdown_project(input_path: pathlib.Path, *, input_root: pathlib.Path
     meta = ir.DocMetadata(docclass="article" if len(files) == 1 else "book")
     image_map: dict[str, pathlib.Path] = {}
     sections: list[ir.SectionUnit] = []
-    source_files = [f.relative_to(root_dir).as_posix() for f in files]
+    source_files = [f.resolve().relative_to(root_dir.resolve()).as_posix() for f in files]
 
     # Pre-scan YAML frontmatter from first file
     first_raw = io_safe.read_text_safe(files[0])
@@ -272,7 +272,7 @@ def parse_markdown_project(input_path: pathlib.Path, *, input_root: pathlib.Path
     cur_sec = ir.SectionUnit(id="ch01", kind="chapter", number=None, title=meta.title, rel_slug="ch01")
 
     for md_path in files:
-        rel_f = md_path.relative_to(root_dir).as_posix()
+        rel_f = md_path.resolve().relative_to(root_dir.resolve()).as_posix()
         txt = io_safe.read_text_safe(md_path)
         if md_path == files[0] and m_yaml:
             txt = txt[m_yaml.end() :]
@@ -804,13 +804,13 @@ def parse_html_project(input_path: pathlib.Path, *, input_root: pathlib.Path | N
     meta = ir.DocMetadata(docclass="article" if len(files) == 1 else "book")
     image_map: dict[str, pathlib.Path] = {}
     sections: list[ir.SectionUnit] = []
-    source_files = [f.relative_to(root_dir).as_posix() for f in files]
+    source_files = [f.resolve().relative_to(root_dir.resolve()).as_posix() for f in files]
 
     chap_no = 0
     cur_sec = ir.SectionUnit(id="ch01", kind="chapter", title=meta.title, rel_slug="ch01")
 
     for hpath in files:
-        rel_f = hpath.relative_to(root_dir).as_posix()
+        rel_f = hpath.resolve().relative_to(root_dir.resolve()).as_posix()
         parser = _SimpleHTMLDOM()
         parser.feed(io_safe.read_text_safe(hpath))
         parser.close()
@@ -1507,7 +1507,7 @@ def parse_typst_project(input_path: pathlib.Path, *, input_root: pathlib.Path | 
                 if bib_f:
                     bib_rel = io_safe.resolve_contained_path(root_dir, bib_f, input_root=root_dir)
                     if bib_rel.is_file():
-                        meta.bib_files.append(bib_rel.relative_to(root_dir.resolve()).as_posix())
+                        meta.bib_files.append(bib_rel.resolve().relative_to(root_dir.resolve()).as_posix())
                 cur_sec.blocks.append(ir.BibSection(bib_files=list(meta.bib_files), source_file=rf, source_line=sl))
             continue
 

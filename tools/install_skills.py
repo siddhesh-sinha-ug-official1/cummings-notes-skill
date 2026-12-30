@@ -152,6 +152,19 @@ def _selected_skill_names(skills_opt: str) -> list[str]:
     return ["cummings-notes-asynchronous", "cummings-notes-synchronous"]
 
 
+def _replace_with_ntfs_retry(src: pathlib.Path, dst: pathlib.Path) -> None:
+    max_attempts = 8 if os.name == "nt" else 1
+    for attempt in range(max_attempts):
+        try:
+            os.replace(str(src), str(dst))
+            return
+        except PermissionError:
+            if attempt + 1 >= max_attempts:
+                raise
+            import time as _time
+            _time.sleep(0.02 * (attempt + 1))
+
+
 def _atomic_swap_tree(src: pathlib.Path, dst: pathlib.Path) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
     stage = dst.parent / f".stage_{os.getpid()}_{dst.name}"
@@ -164,12 +177,12 @@ def _atomic_swap_tree(src: pathlib.Path, dst: pathlib.Path) -> None:
     moved_old = False
     try:
         if dst.exists():
-            os.replace(str(dst), str(bak))
+            _replace_with_ntfs_retry(dst, bak)
             moved_old = True
-        os.replace(str(stage), str(dst))
+        _replace_with_ntfs_retry(stage, dst)
     except Exception:
         if moved_old and bak.exists() and not dst.exists():
-            os.replace(str(bak), str(dst))
+            _replace_with_ntfs_retry(bak, dst)
         if stage.exists():
             shutil.rmtree(stage, ignore_errors=True)
         raise

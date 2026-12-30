@@ -1,0 +1,47 @@
+name: CI (macOS Gate)
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-macos:
+    runs-on: macos-15
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Verify skills mirror parity with core
+        run: python -B tools/sync_skills.py --check
+
+      - name: Verify deterministic release zip manifest parity
+        run: python -B tools/build_release.py --out-dir "${{ runner.temp }}/dist_ci" --verify-manifest
+
+      - name: Verify isolated -I skill entrypoint boot
+        shell: bash
+        run: |
+          python -B - <<'PY'
+          import json, subprocess, sys
+          p = subprocess.run([sys.executable, "-B", "-I", "skills/cummings-notes-synchronous/scripts/cummings_book.py", "probe"], capture_output=True, text=True)
+          data = json.loads(p.stdout)
+          assert data["schema_version"] == "2.0" and data["command"] == "probe"
+          expected = 0 if (data["summary"]["ready_tex"] or data["summary"]["ready_typst"]) else 1
+          assert p.returncode == expected, (p.returncode, expected, p.stdout)
+          PY
+
+      - name: Run full verification and torture suite
+        run: python -B -m unittest discover -s tests -p "*.py" -v

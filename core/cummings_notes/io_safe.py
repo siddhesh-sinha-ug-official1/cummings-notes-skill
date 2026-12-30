@@ -411,7 +411,7 @@ def sha256_workspace_inputs(
     for p in sorted(ws.rglob("*")):
         if not p.is_file():
             continue
-        rel = p.relative_to(ws)
+        rel = p.resolve().relative_to(ws.resolve())
         if any(part in WORKSPACE_SKIP_DIRS for part in rel.parts):
             continue
         rel_posix = rel.as_posix()
@@ -507,7 +507,7 @@ def scan_pii_bytes(
     for p in sorted(root_res.rglob("*")):
         if not p.is_file():
             continue
-        rel = p.relative_to(root_res)
+        rel = p.resolve().relative_to(root_res)
         if any(part in skip_dirs for part in rel.parts) or p.suffix.lower() in skip_exts:
             continue
         rel_s = rel.as_posix()
