@@ -10,15 +10,32 @@ import hashlib
 import json
 import os
 import pathlib
+import random
 import re
 import signal
 import stat
 import struct
 import sys
+import threading
 import time
 import uuid
 import zipfile
 from typing import Any, Sequence
+
+_PATH_LOCKS_GUARD = threading.Lock()
+_PATH_LOCKS: dict[str, threading.Lock] = {}
+
+
+def _lock_for_path(path: pathlib.Path) -> threading.Lock:
+    key = os.path.normcase(os.path.abspath(str(path)))
+    with _PATH_LOCKS_GUARD:
+        lk = _PATH_LOCKS.get(key)
+        if lk is None:
+            if len(_PATH_LOCKS) > 4096:
+                _PATH_LOCKS.clear()
+            lk = threading.Lock()
+            _PATH_LOCKS[key] = lk
+        return lk
 
 ALLOWED_ASSET_ROOT_NAMES = ("_assets", "assets")
 
@@ -94,15 +111,16 @@ def atomic_write_text(path: pathlib.Path, content: str) -> None:
             fh.write(normalized)
             fh.flush()
             os.fsync(fh.fileno())
-        max_attempts = 5 if os.name == "nt" else 1
-        for attempt in range(max_attempts):
-            try:
-                os.replace(tmp, path)
-                break
-            except PermissionError:
-                if attempt + 1 >= max_attempts:
-                    raise
-                time.sleep(0.01 * (2 ** attempt))
+        max_attempts = 12 if os.name == "nt" else 1
+        with _lock_for_path(path):
+            for attempt in range(max_attempts):
+                try:
+                    os.replace(tmp, path)
+                    break
+                except PermissionError:
+                    if attempt + 1 >= max_attempts:
+                        raise
+                    time.sleep(min(0.25, 0.008 * (1.6 ** attempt)) + random.uniform(0.0, 0.015))
     finally:
         if tmp.exists():
             try:
